@@ -860,8 +860,22 @@ def encerrar(
     ):
         raise ValueError("Informe o par acertos e perguntas válido ou omita ambos.")
     with banco() as db:
+        salvo = db.execute(
+            """SELECT r.relatorio FROM relatorios r JOIN aulas a ON a.id=r.aula
+            WHERE r.aula=? AND a.resumo=? AND a.plano=? AND a.nivel=?
+            AND a.acertos IS ? AND a.perguntas IS ? AND r.interesse IS ?""",
+            (aula, resumo, plano, nivel, acertos, perguntas, interesse),
+        ).fetchone()
+        if salvo:
+            return dict(
+                aula=aula,
+                encerrada=True,
+                nivel=nivel,
+                relatorio=json.loads(salvo[0]),
+                repetido=True,
+                aviso="Aula já salva. Consulte os backups existentes.",
+            )
         aberta(db, aula)
-
         if (
             perguntas is not None
             and not db.execute(
@@ -987,6 +1001,11 @@ def parecer(
 ) -> dict[str, Any]:
     """Conclua exatamente uma reserva e indique a origem real, inclusive em falha."""
     with banco() as db:
+        if db.execute(
+            "SELECT 1 FROM reservas WHERE aula=? AND token=? AND origem=? AND parecer=?",
+            (aula, token, origem, orientacao),
+        ).fetchone():
+            return {"origem": origem, "salvo": True}
         aberta(db, aula)
         if not db.execute(
             "UPDATE reservas SET origem=?,parecer=? WHERE aula=? AND token=? AND origem IS NULL",
@@ -1168,6 +1187,10 @@ def avaliar(
                 raise ValueError("Amostra já avaliada nesta habilidade.")
         if utilizavel:
             _validar_audio(db, aula, h, captura)
+            if h == "pronúncia" and inteligivel is None:
+                raise ValueError(
+                    "Confirme a inteligibilidade por escuta humana ou registre insuficiente."
+                )
         if inteligivel is not None and (not utilizavel or not captura):
             raise ValueError(
                 "Inteligibilidade requer escuta humana de uma amostra utilizável."

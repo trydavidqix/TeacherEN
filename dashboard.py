@@ -165,7 +165,12 @@ def avancado(d):
 
     def provas(rows):
         return lista(
-            f"#{r['aula']} · {r['cenario']} · {r['faceta']} · {r['nivel'] or '—'} · {r['resultado']} · {r['evidencia']} · {r['pistas']} pistas · peso {r['confiabilidade']}"
+            f"{r['instante'][:10]} · #{r['aula']} · {r['cenario']} · {r['faceta']} · {r['nivel'] or '—'} · {r['tarefa']} · {r['resultado']} · {r['evidencia']}"
+            + (
+                f" · {r['pistas']} pistas · confiabilidade {r['confiabilidade']}"
+                if r["resultado"] != "legado"
+                else " · sem rubrica detalhada"
+            )
             for r in reversed(rows)
         )
 
@@ -180,6 +185,12 @@ def avancado(d):
         nota = r["pontos"] if r["pontos"] is not None else "—"
         conf = r["confianca"] if r["confianca"] is not None else "—"
         info = f"<p>{h(r['situacao'])} · Provisório {h(r['provisorio'] or '—')} · {nota} pts em {h(r['nivel_medido'] or '—')} · Confiança {conf} de 1 · {r['evidencias']} observações válidas</p>"
+        if r["reavaliar"]:
+            info += "<p>Reavaliar a faixa consolidada antes de fazer previsões.</p>"
+        info += lista(
+            f"{s['nivel']} · {s['observacoes']} tarefas · {s['autonomas']} autônomas · {s['contextos']} contextos · {s['sessoes']} aulas · {', '.join(s['faltam']) or 'critérios atingidos'}"
+            for s in r["sondagem"]
+        )
         info += "<p>Confiança combina volume ponderado pela idade e qualidade com aulas e cenários distintos. O cálculo considera a primeira resposta de cada tarefa em até 90 dias.</p>"
         info += lista(
             f"{x['data'][:10]} · {x['habilidades'][nome]['consolidado'] or '—'} · {x['habilidades'][nome]['pontos']} pts"
@@ -296,6 +307,14 @@ def avancado(d):
             + lista(
                 f"/{k}/ → " + ", ".join(f"[{s}] × {n}" for s, n in v.items())
                 for k, v in r["sons"].items()
+            )
+            + (
+                lista(
+                    f"/{k}/ · hipótese mais frequente em {v['repeticoes']} de {v['amostras']} capturas"
+                    for k, v in r["consistencia"].items()
+                )
+                if r["consistencia"]
+                else ""
             )
             + f"<p>Escutas inteligíveis · {h(r['inteligiveis'] if r['escutas'] else '—')} de {r['escutas']} confirmadas. Entrada {h(r['microfone'] or 'desconhecida')}. Amostras {h(', '.join(r['capturas']))}</p>",
         )

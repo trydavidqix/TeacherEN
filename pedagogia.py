@@ -98,9 +98,16 @@ def sondagem(plano, serie, faceta, perfil, grupos):
     cfg = pedagogia()
     orais = list(FACETAS)[:12]
     modo = plano["modo"]
+    if not faceta and serie and serie[-1]["resultado"] in INCERTAS:
+        faceta = serie[-1]["faceta"]
     if not faceta:
         if modo in ("nivelamento", "trimestral", "mensal", "reavaliacao"):
-            faceta = min(orais, key=lambda f: sum(r["faceta"] == f for r in serie))
+            faceta = min(
+                orais,
+                key=lambda f: sum(
+                    r["faceta"] == f and r["resultado"] in PESOS for r in serie
+                ),
+            )
         else:
             foco = plano["foco"]
             if modo == "retencao" and grupos:
@@ -125,7 +132,7 @@ def sondagem(plano, serie, faceta, perfil, grupos):
                 nivel = adaptar(outras, plano, outras[-1]["faceta"])["nivel"]
         else:
             nivel = anterior or "A1"
-    rodada = plano["aula"] - 1 + len(serie)
+    rodada = plano["aula"] - 1 + sum(r["resultado"] in PESOS for r in serie)
     r = roteiro(plano["cenario"], 1, rodada=rodada, nivel=nivel)
     pergunta, criterio = cfg["facets"][faceta]
     termo = list(r["termos"])[rodada % len(r["termos"])]
@@ -190,7 +197,12 @@ def sondagem(plano, serie, faceta, perfil, grupos):
         criterio=criterio,
         imprevisto_posterior=transferencia,
         adaptacao=indicacao if exemplos else None,
-        respondidas=len(serie),
+        respondidas=sum(r["resultado"] in PESOS for r in serie),
+        sem_evidencia=[
+            f
+            for f in orais
+            if not any(r["faceta"] == f and r["resultado"] in PESOS for r in serie)
+        ],
         tempo_alvo_min=plano["duracao"],
         orientacao="Use o desafio para contextualizar uma pergunta por vez. Oculte a chave. Na escuta toque somente o estímulo antes da pergunta. Avalie só a capacidade demonstrada.",
     )

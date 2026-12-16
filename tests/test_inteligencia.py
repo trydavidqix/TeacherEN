@@ -412,8 +412,50 @@ class Aluno(unittest.TestCase):
                 },
             ):
                 servidor.guardar_analise(self.n, str(i), "A1")
-            self.observar(i, "A1", "erro", "pronúncia", item="th surdo", captura=str(i))
+            self.observar(
+                i,
+                "A1",
+                "erro",
+                "pronúncia",
+                item="th surdo",
+                captura=str(i),
+                inteligivel=False,
+            )
         self.assertIn("think/sink", str(self.fechar()["proxima_aula"]["exercicios"]))
+
+    def test_repetir_parecer_e_fechamento(self):
+        token = m.planejar(self.n)["token"]
+        for _ in range(2):
+            self.assertTrue(m.parecer(self.n, token, "teste", "local")["salvo"])
+        self.assertEqual(self.fechar(), self.fechar())
+        self.assertEqual(len(list((self.pasta / "backups").glob("*.sqlite3"))), 1)
+
+    def test_escuta_incerta(self):
+        self.fechar()
+        self.abrir(2, modo="nivelamento")
+        inicial = m.diagnostico_linguistico(self.n)
+        self.observar(nivel="A1", faceta=inicial["faceta"], resultado="transcrição")
+        r = m.diagnostico_linguistico(self.n)
+        self.assertEqual(r["pergunta"], inicial["pergunta"])
+        self.assertEqual(r["respondidas"], 0)
+        self.assertIn(inicial["faceta"], r["sem_evidencia"])
+
+    def test_consistencia_sem_nota(self):
+        for i, som in enumerate(("s", "θ", "s")):
+            dados = dict(
+                microfone="A",
+                qualidade="utilizável",
+                fonemas=[dict(esperado="θ", hipotese=som)],
+            )
+            with patch.dict(voz.CAPTURAS, {str(i): ("repeticao:abc", dados)}):
+                servidor.guardar_analise(self.n, str(i), "A1")
+        with self.assertRaises(ValueError):
+            self.observar(0, "A1", "independente", "pronúncia", captura="0")
+        r = m.evolucao()["acustica"][0]
+        self.assertEqual(
+            list(r["consistencia"].values()), [dict(amostras=3, repeticoes=2)]
+        )
+        self.assertEqual(self.estado("pronúncia")["situacao"], "CINZA")
 
     def test_comandos(self):
         for pt, en in [

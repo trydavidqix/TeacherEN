@@ -213,10 +213,14 @@ def longitudinal(db):
             return round(median(valores), 2) if valores else None
 
         sons = defaultdict(Counter)
+        por_posicao = defaultdict(Counter)
         for r in boas:
-            for som in r.get("fonemas", []):
+            for indice, som in enumerate(r.get("fonemas", [])):
                 if som.get("hipotese"):
                     sons[som["esperado"]][som["hipotese"]] += 1
+                    por_posicao[f"{som['esperado']} · posição {indice + 1}"][
+                        som["hipotese"]
+                    ] += 1
         falas = [julgamentos[r["captura"]] for r in boas if r["captura"] in julgamentos]
         metricas = {
             k: centro(k)
@@ -269,6 +273,11 @@ def longitudinal(db):
             capturas=[r["captura"] for r in amostras],
             metricas=metricas,
             sons={k: dict(v) for k, v in sons.items()},
+            consistencia={
+                k: dict(repeticoes=max(v.values()), amostras=v.total())
+                for k, v in por_posicao.items()
+                if v.total() >= 3 and ":" in ref and compat
+            },
             inteligiveis=sum(falas) if falas else None,
             escutas=len(falas),
             diferenca=delta,
