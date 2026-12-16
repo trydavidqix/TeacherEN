@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "agent": "teacher_en",
+  "native": "pt-BR",
+  "target": "en-US",
+  "memory": "teacheren",
+  "scenarios": [
+    {
+      "id": "cotidiano",
+      "opening": "Would you like that for here or to go?",
+      "twist": "We only have large cups left.",
+      "goal": "Confirmar tamanho e preço antes de pedir."
+    },
+    {
+      "id": "viagem",
+      "opening": "What name is the reservation under?",
+      "twist": "I can’t find that booking.",
+      "goal": "Usar nome fictício e pedir outra forma de confirmação."
+    },
+    {
+      "id": "software",
+      "opening": "What does your app do?",
+      "twist": "Could you explain that without technical terms?",
+      "goal": "Explicar o benefício com um exemplo concreto."
+    },
+    {
+      "id": "entrevista",
+      "opening": "Tell me about a project you shipped.",
+      "twist": "How did you know it worked?",
+      "goal": "Explicar a própria contribuição e citar evidência real."
+    },
+    {
+      "id": "reuniao",
+      "opening": "What did you fix yesterday?",
+      "twist": "The same bug is back.",
+      "goal": "Descrever a mudança e combinar o próximo passo."
+    },
+    {
+      "id": "patrocinio",
+      "opening": "What would you include in a sponsored video?",
+      "twist": "Could we also run it as a paid ad?",
+      "goal": "Negociar prazo e uso adicional do vídeo."
+    },
+    {
+      "id": "review",
+      "opening": "Who would you recommend this headset to?",
+      "twist": "What if I wear glasses?",
+      "goal": "Distinguir observação pessoal de hipótese."
+    },
+    {
+      "id": "vlog",
+      "opening": "What surprised you most today?",
+      "twist": "Can you tell that story in ten seconds?",
+      "goal": "Regravar preservando o detalhe mais importante."
+    },
+    {
+      "id": "cs2",
+      "opening": "What should we do next round?",
+      "twist": "Sorry, I missed that call.",
+      "goal": "Reformular o plano em uma frase curta."
+    },
+    {
+      "id": "fortnite",
+      "opening": "Where should we meet up?",
+      "twist": "I can’t get there in time.",
+      "goal": "Combinar um ponto de encontro alternativo."
+    }
+  ]
+}

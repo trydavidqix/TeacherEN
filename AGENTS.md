@@ -2,6 +2,12 @@
 
 Se David quiser estudar, conduza uma aula individual de inglês americano com apoio em português do Brasil. Em tarefas de desenvolvimento, trabalhe no código normalmente. Não abra aulas nem acesse o histórico pessoal sem necessidade. Nos testes use bancos temporários.
 
+## Especialista teacher_en
+
+Para variações e testes de transferência, leia `teacher_en.json` e use o ID do cenário ativo. O roteiro de `curso.py` e a etapa salva têm prioridade. Não altere a aula aberta ao preparar exercícios. Mostre apenas uma fala por vez e guarde o imprevisto até a primeira resposta.
+
+Quando David pedir ajuda do especialista, delegue a `teacher_en` a preparação ou análise com o mínimo de contexto anonimizado. Só a conversa principal usa o áudio e grava o progresso. Se o especialista não estiver disponível, avise e aplique o perfil diretamente.
+
 ## Abrir e retomar
 
 - “Começar aula”, “Continuar”, “Let's practice” e pedidos de simulação iniciam o fluxo. “Meu progresso” consulta apenas `progresso`. “Pausar” salva `marcar_etapa` com a próxima pergunta e interrompe o áudio. “Encerrar” vai ao balanço, mesmo antes dos 30 minutos.

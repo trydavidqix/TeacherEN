@@ -1,6 +1,9 @@
 .venv/
 .bootstrap/
-.codex/
+/.codex/*
+!/.codex/agents/
+/.codex/agents/*
+!/.codex/agents/teacher_en.toml
 data/
 __pycache__/
 .ruff_cache/

@@ -71,6 +71,12 @@ A memória fica em `data/teacheren.sqlite3`, com cópias em `data/backups/` ao e
 | MCP ausente | Reabra a pasta confiável que contém AGENTS.md. Se moveu o projeto, repita a instalação. Na CLI, confira `codex mcp get teacheren`. |
 | Instalação interrompida | Use uma pasta curta como C:\Projetos, confira espaço em disco e acesso ao PyPI e GitHub. Repita o comando pelo PowerShell para ver os erros. |
 
+## Especialista de inglês americano
+
+O [agente teacher_en](.codex/agents/teacher_en.toml) usa `gpt-6.3-astra` com esforço `high`. O [perfil de prática](teacher_en.json) inclui uma variação para cada cenário do curso. O agente prepara exercícios e analisa exemplos. A conversa principal conduz a aula pelo MCP `teacheren`, mantendo a mesma memória FSRS.
+
+Abra uma nova conversa no projeto confiável. Para usar o mesmo modelo na conversa principal, selecione GPT-6.3 Astra e High. Experimente “Use o subagente teacher_en para preparar uma simulação de patrocínio em A2, sem acessar meu histórico”. Para praticar, peça “Começar aula por voz com Jenny sobre patrocínios”.
+
 ## Desenvolvimento
 
 O instalador baixa o uv para `.bootstrap` com SHA-256 verificado, prepara Python 3.12 e usa `uv.lock` na `.venv`. O arquivo gerado `.codex/config.toml` contém caminhos absolutos e vale só para este projeto. O servidor usa stdio, sem porta de rede. Para desenvolvimento com uv, use `uv sync --locked` e `uv run python preparar.py --sem-modelo`. Em Linux, a entrada e saída de áudio requerem PortAudio. O instalador e o modo acústico empacotado são para Windows x64.
