@@ -20,6 +20,8 @@ class Integracao(unittest.IsolatedAsyncioTestCase):
         for arquivo in (
             "curso.py",
             "memoria.py",
+            "dominio.py",
+            "pedagogia.py",
             "servidor.py",
             "voz.py",
             "pronuncia.py",
@@ -52,7 +54,7 @@ class Integracao(unittest.IsolatedAsyncioTestCase):
         params = StdioServerParameters(command=conf["command"], args=conf["args"])
         async with stdio_client(params) as canais, ClientSession(*canais) as cliente:
             await cliente.initialize()
-            self.assertEqual(len((await cliente.list_tools()).tools), 21)
+            self.assertEqual(len((await cliente.list_tools()).tools), 25)
 
             async def chamar(nome, **args):
                 resultado = await cliente.call_tool(nome, args)
@@ -62,6 +64,27 @@ class Integracao(unittest.IsolatedAsyncioTestCase):
             self.assertIsNone((await chamar("progresso"))["aula_atual"])
             self.assertIn("ship", (await chamar("sons", ingles="ship"))["pronuncias"])
             aula = (await chamar("iniciar", cenario="software"))["aula"]
+            tarefa = await chamar(
+                "diagnostico_linguistico", aula=aula, faceta="expressão oral"
+            )
+            self.assertEqual(tarefa["nivel"], "A1")
+            args = dict(
+                aula=aula,
+                faceta=tarefa["faceta"],
+                evento="1",
+                tarefa="demonstrar",
+                item="deploy",
+                nivel="A1",
+                evidencia="Apresentou a função",
+                resultado="independente",
+                modalidade="voz",
+            )
+            for _ in range(2):
+                self.assertEqual(
+                    (await chamar("avaliar", **args))["adaptacao"]["nivel"], "A2"
+                )
+            perfil = await chamar("evolucao", habilidade="expressão oral", alvo="B1")
+            self.assertEqual(perfil["habilidades"]["expressão oral"]["evidencias"], 1)
             reserva = await chamar("planejar", aula=aula)
             self.assertTrue(reserva["delegar"])
             self.assertFalse((await chamar("planejar", aula=aula))["delegar"])
@@ -87,6 +110,9 @@ class Integracao(unittest.IsolatedAsyncioTestCase):
                 nivel="A2",
             )
             self.assertEqual((await chamar("progresso"))["nivel"], "A2")
+            self.assertEqual(
+                (await chamar("relatorio", aula=aula))["relatorio"]["independentes"], 1
+            )
             self.assertTrue(
                 (await cliente.call_tool("ouvir", {"segundos": 80})).isError
             )

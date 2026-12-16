@@ -271,6 +271,25 @@ def validar(dados):
         dados.get("native"),
     ) != ("teacher_en", "teacheren", "en-US", "pt-BR"):
         raise ValueError("Identidade do perfil")
+    from dominio import ESCALA, FACETAS
+
+    avaliacao = dados.get("assessment", {})
+    if (
+        set(dados.get("placement", {})) != set(ESCALA)
+        or set(dados.get("profile", {}).get("tracks", {})) != set(CENARIOS)
+        or set(avaliacao.get("facets", {})) != set(FACETAS)
+        or len(avaliacao.get("modes", {})) != 10
+        or set(avaliacao.get("listening", {})) != set(ESCALA)
+        or set(avaliacao.get("production", {})) != set(NIVEIS[1:])
+        or any(
+            len(x) != 3 or not all(map(texto, x))
+            for x in avaliacao["listening"].values()
+        )
+        or any(
+            len(x) != 2 or not all(map(texto, x)) for x in avaliacao["facets"].values()
+        )
+    ):
+        raise ValueError("Sondagem, trilhas ou competências incompletas.")
     cenas = dados.get("scenarios", [])
     ids = [c.get("id") for c in cenas]
     if ids != list(CENARIOS):
@@ -281,7 +300,7 @@ def validar(dados):
         if (
             not all(
                 texto(c.get(x))
-                for x in ("name", "goal", "description", "opening", "twist")
+                for x in ("name", "goal", "description", "opening", "twist", "pre_a1")
             )
             or c.get("vocabulary") != v
             or c["description"] != m
@@ -345,7 +364,7 @@ def perfil():
 
 
 def roteiro(cenario, etapa, minutos=30, rodada=0, nivel="A1"):
-    if minutos not in DURACOES or nivel not in NIVEIS:
+    if minutos not in DURACOES or nivel not in ("Pré-A1", *NIVEIS):
         raise ValueError("Duração ou nível inválido")
     c = perfil()[cenario]
 
@@ -357,7 +376,7 @@ def roteiro(cenario, etapa, minutos=30, rodada=0, nivel="A1"):
     return dict(
         cenario=cenario,
         objetivo=c["description"],
-        abertura=variante("questions"),
+        abertura=c["pre_a1"] if nivel == "Pré-A1" else variante("questions"),
         imprevisto=variante("twists"),
         ditado=variante("listening")["text"],
         termos=c["vocabulary"],
@@ -372,8 +391,20 @@ def roteiro(cenario, etapa, minutos=30, rodada=0, nivel="A1"):
         dialogo=variante("dialogues"),
         escuta=variante("listening"),
         nivel=nivel,
-        desafio=c["levels"][nivel],
+        desafio=c["pre_a1"] if nivel == "Pré-A1" else c["levels"][nivel],
         criterios=c["criteria"],
         transferencia=variante("transfer"),
         expressoes={k: c[k] for k in ("american", "phrasal_verbs", "idioms")},
+    )
+
+
+@lru_cache
+def pedagogia():
+    dados = json.loads(
+        Path(__file__).with_name("teacher_en.json").read_text(encoding="utf-8")
+    )
+    return dict(
+        **dados["assessment"],
+        trilhas=dados["profile"]["tracks"],
+        descritores=dados["placement"],
     )

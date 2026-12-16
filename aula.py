@@ -11,6 +11,10 @@ FUNCOES = {
     f.__name__: f
     for f in (
         memoria.progresso,
+        memoria.avaliar,
+        memoria.diagnostico_linguistico,
+        memoria.relatorio,
+        memoria.evolucao,
         memoria.planejar,
         memoria.cronometro,
         memoria.parecer,

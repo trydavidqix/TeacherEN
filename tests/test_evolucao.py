@@ -156,7 +156,9 @@ class Historico(unittest.TestCase):
                     independente=True,
                 )
             hab = m.progresso()["habilidades"]
-            self.assertEqual(hab["leitura"]["nivel"], "B2" if i else None)
+            self.assertIsNone(hab["leitura"]["nivel"])
+            self.assertIsNone(hab["leitura"]["consolidado"])
+            self.assertEqual(hab["leitura"]["provisorio"], "B2")
             self.assertIsNone(hab["escrita"]["nivel"])
             self.assertEqual(hab["leitura"]["total"], (i + 1) * 2)
             m.encerrar(n, "texto", "treinar", "A1")

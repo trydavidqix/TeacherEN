@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "agent": "teacher_en",
   "native": "pt-BR",
   "target": "en-US",
@@ -65,7 +65,7 @@
         },
         {
           "text": "I'll take a small one.",
-          "focus": "flap T em water"
+          "focus": "Ligue take e a. Reduza o artigo antes de small."
         }
       ],
       "criteria": [
@@ -84,7 +84,8 @@
         "C1": "Compare unwritten rules at Brazilian and Portuguese cafés.",
         "C2": "Defuse a tipping misunderstanding with self-deprecating humor."
       },
-      "context": "Changing an order"
+      "context": "Changing an order",
+      "pre_a1": "Coffee or tea?"
     },
     {
       "id": "viagem",
@@ -165,7 +166,8 @@
         "C1": "Make a persuasive case for overnight accommodations.",
         "C2": "Challenge contradictory rebooking advice without implying dishonesty."
       },
-      "context": "At the gate"
+      "context": "At the gate",
+      "pre_a1": "Bus or plane?"
     },
     {
       "id": "software",
@@ -246,7 +248,8 @@
         "C1": "Present a debugging hypothesis consistent with conflicting logs.",
         "C2": "Defend rolling back despite inconclusive evidence about the root cause."
       },
-      "context": "Code review"
+      "context": "Code review",
+      "pre_a1": "Phone or laptop?"
     },
     {
       "id": "entrevista",
@@ -327,7 +330,8 @@
         "C1": "Quantify impact without overstating your role.",
         "C2": "Reframe a disappointing result as evidence of sound judgment under uncertainty."
       },
-      "context": "Job interview"
+      "context": "Job interview",
+      "pre_a1": "What’s your name?"
     },
     {
       "id": "reuniao",
@@ -408,7 +412,8 @@
         "C1": "Challenge an unrealistic deadline without derailing the meeting.",
         "C2": "Signal that a blocker warrants escalation without undermining its owner."
       },
-      "context": "Standup"
+      "context": "Standup",
+      "pre_a1": "Today or tomorrow?"
     },
     {
       "id": "patrocinio",
@@ -489,7 +494,8 @@
         "C1": "Justify a higher fee for extended paid ad rights.",
         "C2": "Counter a request for perpetual usage while preserving the brand's enthusiasm."
       },
-      "context": "Brand call"
+      "context": "Brand call",
+      "pre_a1": "One video or two?"
     },
     {
       "id": "review",
@@ -570,7 +576,8 @@
         "C1": "Qualify your recommendation for gamers with glasses.",
         "C2": "Reconcile favorable listening impressions with measurements showing uneven frequency response."
       },
-      "context": "Hands-on review"
+      "context": "Hands-on review",
+      "pre_a1": "Good or bad?"
     },
     {
       "id": "vlog",
@@ -651,7 +658,8 @@
         "C1": "Reflect on a trip that challenged your assumptions.",
         "C2": "Use dry humor about a disappointing trip without belittling local residents."
       },
-      "context": "Travel diary"
+      "context": "Travel diary",
+      "pre_a1": "Home or outside?"
     },
     {
       "id": "cs2",
@@ -732,7 +740,8 @@
         "C1": "Redirect a tense conversation toward shared expectations.",
         "C2": "Defuse sarcasm without sounding condescending or taking sides."
       },
-      "context": "Lobby chat"
+      "context": "Lobby chat",
+      "pre_a1": "Can you hear me?"
     },
     {
       "id": "fortnite",
@@ -813,7 +822,8 @@
         "C1": "Propose a marking system for players without voice chat.",
         "C2": "Resolve conflicting interpretations of a marker using precise spatial language."
       },
-      "context": "Finding the team"
+      "context": "Finding the team",
+      "pre_a1": "Here or there?"
     },
     {
       "id": "gta",
@@ -894,7 +904,8 @@
         "C1": "Resolve a fare dispute while staying in character.",
         "C2": "Respond deadpan to an absurd request without breaking character."
       },
-      "context": "A virtual taxi ride"
+      "context": "A virtual taxi ride",
+      "pre_a1": "Left or right?"
     },
     {
       "id": "academia",
@@ -975,7 +986,8 @@
         "C1": "Discuss tracking every workout versus training intuitively.",
         "C2": "Respond tactfully to unsolicited advice from a well-meaning regular."
       },
-      "context": "At the gym"
+      "context": "At the gym",
+      "pre_a1": "One more set?"
     },
     {
       "id": "apresentacao",
@@ -1056,7 +1068,8 @@
         "C1": "Address a skeptic's concerns about the learning curve.",
         "C2": "Recover from a failed demo without misrepresenting reliability."
       },
-      "context": "Product demo"
+      "context": "Product demo",
+      "pre_a1": "Free or paid?"
     },
     {
       "id": "negociacao",
@@ -1137,7 +1150,8 @@
         "C1": "Negotiate milestones that account for currency fluctuations.",
         "C2": "Draft compromise wording for ambiguous exclusivity without conceding unrelated rights."
       },
-      "context": "Scope and pricing"
+      "context": "Scope and pricing",
+      "pre_a1": "Euros or dollars?"
     },
     {
       "id": "atendimento",
@@ -1218,7 +1232,8 @@
         "C1": "Explain a refund denial without hiding behind policy.",
         "C2": "Acknowledge service failure without speculating about legal consequences."
       },
-      "context": "Customer care"
+      "context": "Customer care",
+      "pre_a1": "Yes or no?"
     },
     {
       "id": "streaming",
@@ -1299,7 +1314,8 @@
         "C1": "Address accusations of inconsistent moderation on air.",
         "C2": "Distinguish pointed criticism from personal harassment in real time."
       },
-      "context": "Live on air"
+      "context": "Live on air",
+      "pre_a1": "Audio or video?"
     },
     {
       "id": "networking",
@@ -1380,7 +1396,8 @@
         "C1": "Decline an invitation while showing genuine interest.",
         "C2": "Acknowledge an insensitive remark while leaving room for reconnection."
       },
-      "context": "Meetup"
+      "context": "Meetup",
+      "pre_a1": "What’s your name?"
     },
     {
       "id": "inteligencia_artificial",
@@ -1461,7 +1478,8 @@
         "C1": "Explain how bias can affect hiring recommendations.",
         "C2": "Defend proportionate disclosure across different creative contexts."
       },
-      "context": "AI for creators"
+      "context": "AI for creators",
+      "pre_a1": "Text or image?"
     },
     {
       "id": "criacao_de_conteudo",
@@ -1542,7 +1560,8 @@
         "C1": "Integrate a sponsorship disclosure into the opening.",
         "C2": "Turn an unexpected setup failure into a tutorial without overstating its prevalence."
       },
-      "context": "First impressions"
+      "context": "First impressions",
+      "pre_a1": "Big or small?"
     },
     {
       "id": "trabalho_remoto",
@@ -1623,7 +1642,8 @@
         "C1": "Explain how daylight saving schedules affect a recurring call.",
         "C2": "Convey urgency without implying an expectation of after-hours availability."
       },
-      "context": "Across time zones"
+      "context": "Across time zones",
+      "pre_a1": "Morning or afternoon?"
     }
   ],
   "profile": {
@@ -1639,7 +1659,71 @@
       "tutorials",
       "vlogs",
       "live streaming"
-    ]
+    ],
+    "tracks": {
+      "cotidiano": [
+        "Cotidiano"
+      ],
+      "viagem": [
+        "Viagens"
+      ],
+      "software": [
+        "Desenvolvimento de software",
+        "Inglês técnico"
+      ],
+      "entrevista": [
+        "Entrevistas internacionais"
+      ],
+      "reuniao": [
+        "Reuniões"
+      ],
+      "patrocinio": [
+        "Patrocínios"
+      ],
+      "review": [
+        "Reviews"
+      ],
+      "vlog": [
+        "Vlogs"
+      ],
+      "cs2": [
+        "CS2"
+      ],
+      "fortnite": [
+        "Fortnite"
+      ],
+      "gta": [
+        "GTA"
+      ],
+      "academia": [
+        "Academia"
+      ],
+      "apresentacao": [
+        "Apresentação de aplicativos"
+      ],
+      "negociacao": [
+        "Negociação de campanhas UGC"
+      ],
+      "atendimento": [
+        "Inglês profissional"
+      ],
+      "streaming": [
+        "Lives"
+      ],
+      "networking": [
+        "Networking"
+      ],
+      "inteligencia_artificial": [
+        "Inteligência artificial"
+      ],
+      "criacao_de_conteudo": [
+        "Unboxings",
+        "Tutoriais"
+      ],
+      "trabalho_remoto": [
+        "Trabalho remoto"
+      ]
+    }
   },
   "pedagogy": [
     "active recall",
@@ -1654,11 +1738,137 @@
     "monthly assessment"
   ],
   "placement": {
+    "Pré-A1": "Reconhecer ou produzir uma palavra familiar, com apoio gestual ou repetição.",
     "A1": "Beginner · uma necessidade concreta com apoio visual",
     "A2": "Elementary · resolver uma troca rotineira",
     "B1": "Intermediate · narrar um imprevisto e explicar a solução",
     "B2": "Upper Intermediate · defender uma escolha com vantagens e perdas",
     "C1": "Advanced · ajustar o registro diante de objeções",
     "C2": "Proficiency · expressar nuance e intenção implícita com precisão"
+  },
+  "assessment": {
+    "modes": {
+      "imediata": "Corrigir após cada resposta completa.",
+      "equilibrada": "Intervir se o sentido se perder. Agrupar os demais pontos no fim do bloco.",
+      "final": "Guardar correções até terminar a conversa.",
+      "imersao": "Usar só inglês e reformular com gestos verbais e exemplos curtos.",
+      "livre": "Seguir o relato espontâneo e comentar ao final.",
+      "intensiva": "Alternar prática curta, recuperação e transferência sem pistas.",
+      "revisao": "Retomar um padrão observado sem apresentar a solução antes.",
+      "simulado": "Nenhuma pista ou correção antes do balanço.",
+      "entrevista": "Entrevista STAR com pergunta de acompanhamento e feedback final.",
+      "profissional": "Exigir registro profissional e uma decisão clara."
+    },
+    "facets": {
+      "compreensão oral": [
+        "Listen once. {question}",
+        "Recuperar a informação pedida depois de ouvir, sem ver o texto."
+      ],
+      "expressão oral": [
+        "{opening}",
+        "Transmitir a intenção da tarefa com linguagem própria."
+      ],
+      "interação espontânea": [
+        "{twist} What would you say back?",
+        "Responder ao interlocutor de forma relevante e manter a troca."
+      ],
+      "gramática": [
+        "What did you do last time?",
+        "Manter a referência temporal e relações entre as ideias."
+      ],
+      "vocabulário ativo": [
+        "How would you describe what you need?",
+        "Escolher palavras precisas sem repetir o modelo."
+      ],
+      "vocabulário passivo": [
+        "What does “{term}” mean here?",
+        "Reconhecer o sentido contextual, aceitando paráfrase em português."
+      ],
+      "pronúncia": [
+        "Could you say “{phrase}”?",
+        "Verificar inteligibilidade e destaque da informação com evidência acústica e escuta confirmada."
+      ],
+      "fluência": [
+        "Can you walk me through what happened from start to finish?",
+        "Sustentar uma fala compreensível sem roteiro e retomar após pausas."
+      ],
+      "improvisação": [
+        "{twist} What's your backup plan?",
+        "Adaptar a proposta ao obstáculo novo."
+      ],
+      "argumentação": [
+        "Why is that a better choice?",
+        "Dar uma razão pertinente, ponderando objeções em níveis altos."
+      ],
+      "reformulação": [
+        "I didn't follow that. Could you put it another way?",
+        "Preservar o sentido trocando palavras ou estrutura."
+      ],
+      "autonomia comunicativa": [
+        "What else do you need to ask before we finish?",
+        "Tomar a iniciativa e verificar uma condição sem pista."
+      ],
+      "leitura": [
+        "Read the message. {question}",
+        "Localizar a condição no texto exibido."
+      ],
+      "escrita": [
+        "Can you write a short follow-up message?",
+        "Registrar a decisão e o próximo passo por escrito."
+      ]
+    },
+    "constraints": [
+      "Your friend is joining you.",
+      "There's a five-minute time limit.",
+      "Your contact speaks very little English.",
+      "You can only send a short voice message.",
+      "The person in charge has just changed.",
+      "You have half the original budget.",
+      "You need to explain this to a first-time visitor."
+    ],
+    "listening": {
+      "Pré-A1": [
+        "Tuesday.",
+        "Which day?",
+        "Tuesday"
+      ],
+      "A1": [
+        "Meet me at {hour} on {day}.",
+        "What day should we meet?",
+        "{day}"
+      ],
+      "A2": [
+        "We usually meet at noon, but this {day} we're meeting at {hour}.",
+        "What time should we meet this {day}?",
+        "{hour}"
+      ],
+      "B1": [
+        "I may run late on {day}. Go ahead at {hour} if I'm not there.",
+        "What should you do if I'm late?",
+        "Start at {hour} without waiting."
+      ],
+      "B2": [
+        "Let's pencil in {day} at {hour}, assuming the client signs off by noon.",
+        "What could prevent the meeting?",
+        "The client may not approve by noon."
+      ],
+      "C1": [
+        "I wouldn't count on {day}. The client called the timeline ambitious, which is about as close as they get to saying no.",
+        "How confident is the speaker about {day}?",
+        "Doubtful, given the client's understated objection."
+      ],
+      "C2": [
+        "Apparently, having all the time in the world means until {hour} on {day}. So much for a leisurely review.",
+        "What does the speaker imply about the original assurance?",
+        "The ironic contrast suggests the assurance was misleading."
+      ]
+    },
+    "production": {
+      "A2": "Give me one detail.",
+      "B1": "Use a specific example and explain what happened next.",
+      "B2": "Weigh two options before you decide.",
+      "C1": "Address a possible objection without sounding dismissive.",
+      "C2": "Preserve the nuance while adapting your tone for a skeptical audience."
+    }
   }
 }

@@ -59,6 +59,12 @@ class Pronuncia(unittest.TestCase):
         palavras = [SimpleNamespace(start=0, end=3), SimpleNamespace(start=4, end=11)]
         trechos = [{"start": 0, "end": 48000}, {"start": 64000, "end": 176000}]
         with patch("faster_whisper.vad.get_speech_timestamps", return_value=trechos):
+            self.assertNotIn(
+                "palavras_por_minuto_estimadas",
+                p.analisar(a, palavras * 6, "Hello there " * 6),
+            )
+            a[:] = 0.1 * np.sin(np.arange(a.size) * 0.1)
+            a[48000:64000] = 0
             dados = p.analisar(a, palavras * 6, "Hello there " * 6)
             self.assertEqual(
                 dados["pausas_estimadas"], [{"inicio_s": 3, "segundos": 1}]

@@ -55,7 +55,25 @@ def final(audio):
 
 
 def analisar(audio, palavras, texto, referencia=None, acustica=False):
-    pistas = {}
+    if audio is None:
+        audio = np.empty(0, dtype=np.float32)
+    saturacao = float(np.mean(abs(audio) >= 0.99)) if len(audio) else 0
+    pistas = dict(
+        qualidade="saturada"
+        if saturacao > 0.03
+        else "fraca"
+        if not len(audio) or np.std(audio) < 0.002
+        else "utilizável"
+    )
+    if len(palavras) >= 6:
+        intervalos = np.diff([p.start for p in palavras]) * 1000
+        intervalos = intervalos[intervalos > 0]
+        if len(intervalos) >= 5:
+            centro = np.median(intervalos)
+            pistas.update(
+                intervalo_mediano_ms=round(float(centro)),
+                variacao_intervalo_ms=round(float(np.median(abs(intervalos - centro)))),
+            )
     if palavras:
         fim = palavras[-1].end
         duracao = fim - palavras[0].start
@@ -144,6 +162,7 @@ def ritmo(amostras):
         x
         for x in amostras
         if x.get("cobertura", True)
+        and x.get("qualidade") not in ("fraca", "saturada")
         and x.get("palavras", 0) >= 2
         and 0 < x.get("fala_s", 0) <= x.get("duracao_s", 0)
     ]
@@ -159,3 +178,104 @@ def ritmo(amostras):
         "articulacao_palavras_min": round(60 * palavras / fala),
         "turnos_validos": len(boas),
     }
+
+
+def longitudinal(db):
+    """Um resumo por sessão e condição, com vínculo às capturas e à última sessão comparável."""
+    from collections import defaultdict, Counter
+    import json
+    from statistics import median
+
+    grupos = defaultdict(list)
+    for aula, ref, id, dados in db.execute(
+        "SELECT aula,referencia,captura,metricas FROM amostras ORDER BY aula,instante"
+    ):
+        grupos[aula, ref].append(dict(json.loads(dados), captura=id))
+    julgamentos = {
+        r["captura"]: r["inteligivel"]
+        for (dados,) in db.execute("SELECT dados FROM observacoes")
+        if (r := json.loads(dados)).get("inteligivel") is not None
+    }
+    anteriores = {}
+    saida = []
+    for (aula, ref), amostras in grupos.items():
+        meta = amostras[0]
+        boas = [
+            r
+            for r in amostras
+            if r.get("qualidade") not in ("saturada", "fraca")
+            and r.get("cobertura", True)
+        ]
+        compat = bool(meta.get("nivel") and boas and meta.get("microfone"))
+
+        def centro(k):
+            valores = [r[k] for r in boas if r.get(k) is not None]
+            return round(median(valores), 2) if valores else None
+
+        sons = defaultdict(Counter)
+        for r in boas:
+            for som in r.get("fonemas", []):
+                if som.get("hipotese"):
+                    sons[som["esperado"]][som["hipotese"]] += 1
+        falas = [julgamentos[r["captura"]] for r in boas if r["captura"] in julgamentos]
+        metricas = {
+            k: centro(k)
+            for k in (
+                "tom_final_semitons",
+                "f0_mediana_hz",
+                "intervalo_mediano_ms",
+                "variacao_intervalo_ms",
+            )
+        }
+        if ":" not in ref and not ref.startswith("repeticao"):
+            medidas = ritmo(boas)
+            if "palavras_por_minuto_estimadas" in medidas:
+                metricas.update(medidas)
+                segundos = sum(r["duracao_s"] for r in boas if r.get("duracao_s"))
+                if segundos and all(
+                    "pausas_estimadas" in r and "hesitacoes_transcritas" in r
+                    for r in boas
+                ):
+                    metricas.update(
+                        pausas_min=round(
+                            60
+                            * sum(len(r["pausas_estimadas"]) for r in boas)
+                            / segundos,
+                            1,
+                        ),
+                        hesitacoes_min=round(
+                            60
+                            * sum(r["hesitacoes_transcritas"] for r in boas)
+                            / segundos,
+                            1,
+                        ),
+                    )
+        anterior = anteriores.get(ref) if compat else None
+        delta = {
+            k: round(v - anterior["metricas"][k], 2)
+            for k, v in metricas.items()
+            if anterior
+            and v is not None
+            and anterior["metricas"].get(k) is not None
+            and k != "turnos_validos"
+        }
+        atual = dict(
+            aula=aula,
+            tipo=ref.split("|")[0].split(":")[0],
+            referencia=meta.get("ipa_referencia"),
+            nivel=meta.get("nivel"),
+            microfone=meta.get("microfone"),
+            qualidade=meta.get("qualidade"),
+            capturas=[r["captura"] for r in amostras],
+            metricas=metricas,
+            sons={k: dict(v) for k, v in sons.items()},
+            inteligiveis=sum(falas) if falas else None,
+            escutas=len(falas),
+            diferenca=delta,
+            anterior=anterior["aula"] if anterior else None,
+            sons_anteriores=anterior["sons"] if anterior else None,
+        )
+        saida.append(atual)
+        if compat:
+            anteriores[ref] = atual
+    return saida

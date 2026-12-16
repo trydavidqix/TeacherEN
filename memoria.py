@@ -12,10 +12,12 @@ from typing import Annotated, Any, Literal
 from fsrs import Card, Rating, Scheduler
 from pydantic import Field
 
-from curso import CENARIOS, DURACOES, METODOS, NIVEIS, roteiro
+import dominio as dom
+import pedagogia as ped
+from curso import pedagogia, CENARIOS, DURACOES, METODOS, NIVEIS, roteiro
 
 PASTA = Path(__file__).resolve().parent / "data"
-NIVEL = Literal["A1", "A2", "B1", "B2", "C1", "C2"]
+NIVEL = Literal["Pré-A1", "A1", "A2", "B1", "B2", "C1", "C2"]
 Texto = Annotated[str, Field(min_length=1, max_length=1200, pattern=r"\S")]
 ESQUEMA = """
 CREATE TABLE IF NOT EXISTS aulas (
@@ -57,6 +59,16 @@ CREATE TABLE IF NOT EXISTS desempenho (
     acertos INTEGER NOT NULL, total INTEGER NOT NULL, evidencia TEXT NOT NULL, instante TEXT NOT NULL,
     PRIMARY KEY (aula,habilidade,evento)
 );
+CREATE TABLE IF NOT EXISTS observacoes (
+    aula INTEGER, habilidade TEXT, evento TEXT, dados TEXT NOT NULL,
+    PRIMARY KEY (aula,habilidade,evento),
+    FOREIGN KEY(aula,habilidade,evento) REFERENCES desempenho(aula,habilidade,evento)
+);
+CREATE TABLE IF NOT EXISTS relatorios (
+    aula INTEGER PRIMARY KEY REFERENCES aulas, instante TEXT NOT NULL, interesse INTEGER,
+    perfil TEXT NOT NULL, relatorio TEXT NOT NULL, planos TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ordem_desempenho ON desempenho(instante);
 CREATE TABLE IF NOT EXISTS amostras (
     aula INTEGER REFERENCES aulas, captura TEXT PRIMARY KEY, referencia TEXT NOT NULL,
     metricas TEXT NOT NULL, instante TEXT NOT NULL
@@ -80,7 +92,7 @@ def conferir(db):
         raise ValueError(
             "Falha de integridade SQLite. Preserve o original e verifique um backup."
         )
-    if db.execute("PRAGMA user_version").fetchone()[0] > 2:
+    if db.execute("PRAGMA user_version").fetchone()[0] > 3:
         raise ValueError("Banco de versão mais recente.")
     for tabela, campos in {
         "aulas": {
@@ -111,6 +123,20 @@ def conferir(db):
     }.items():
         if not campos <= {r[1] for r in db.execute(f"PRAGMA table_info({tabela})")}:
             raise ValueError("Esquema incompatível com TeacherEN.")
+    if db.execute("PRAGMA user_version").fetchone()[0] == 3:
+        for tabela, colunas in (
+            ("observacoes", ("dados",)),
+            ("relatorios", ("perfil", "planos", "relatorio")),
+        ):
+            if not set(colunas) <= {
+                r[1] for r in db.execute(f"PRAGMA table_info({tabela})")
+            }:
+                raise ValueError(f"Tabela incompatível {tabela}")
+            for coluna in colunas:
+                if db.execute(
+                    f"SELECT 1 FROM {tabela} WHERE NOT json_valid({coluna}) LIMIT 1"
+                ).fetchone():
+                    raise ValueError(f"JSON inválido em {tabela}")
     for (card,) in db.execute("SELECT estado FROM cartoes"):
         Card.from_json(card)
 
@@ -142,7 +168,7 @@ def migrar(db):
     if antiga:
         conferir(db)
         backup()
-    if db.execute("PRAGMA user_version").fetchone()[0] > 2:
+    if db.execute("PRAGMA user_version").fetchone()[0] > 3:
         raise ValueError("Versão mais recente")
     with db:
         db.execute("BEGIN IMMEDIATE")
@@ -152,8 +178,8 @@ def migrar(db):
         db.executemany(
             "INSERT OR IGNORE INTO catalogo VALUES(?)", [(c,) for c in CENARIOS]
         )
+        db.execute("PRAGMA user_version=3")
         conferir(db)
-        db.execute("PRAGMA user_version=2")
 
 
 @contextmanager
@@ -163,7 +189,7 @@ def banco():
         db.row_factory = sqlite3.Row
         db.execute("PRAGMA foreign_keys=ON")
         with FileLock(str(PASTA / "migracao.lock"), timeout=20):
-            if db.execute("PRAGMA user_version").fetchone()[0] != 2:
+            if db.execute("PRAGMA user_version").fetchone()[0] != 3:
                 migrar(db)
         with db:
             db.execute("BEGIN IMMEDIATE")
@@ -200,6 +226,39 @@ def _salvar(db, aula, tipo, chave, resultado):
     return resultado
 
 
+def _validar_audio(db, aula, habilidade, captura):
+    if habilidade == "fluência":
+        from pronuncia import ritmo
+
+        grupo = db.execute(
+            "SELECT referencia FROM amostras WHERE aula=? AND captura=?",
+            (aula, captura),
+        ).fetchone()
+        if (
+            not grupo
+            or ":" in grupo[0]
+            or grupo[0].startswith("repeticao")
+            or "palavras_por_minuto_estimadas"
+            not in ritmo(
+                [
+                    json.loads(r[0])
+                    for r in db.execute(
+                        "SELECT metricas FROM amostras WHERE aula=? AND referencia=?",
+                        (aula, grupo[0]),
+                    )
+                ]
+            )
+        ):
+            raise ValueError("Fluência sem amostra espontânea suficiente.")
+    if habilidade == "pronúncia":
+        dado = db.execute(
+            "SELECT metricas FROM amostras WHERE aula=? AND captura=?",
+            (aula, captura),
+        ).fetchone()
+        if not dado or not json.loads(dado[0]).get("fonemas"):
+            raise ValueError("Sem alinhamento acústico utilizável.")
+
+
 def desempenho(
     aula: int,
     habilidade: Literal[
@@ -225,35 +284,7 @@ def desempenho(
         raise ValueError("Habilidade ou contagem inválida.")
     with banco() as db:
         aberta(db, aula)
-        if habilidade == "fluência":
-            from pronuncia import ritmo
-
-            grupo = db.execute(
-                "SELECT referencia FROM amostras WHERE aula=? AND captura=?",
-                (aula, captura),
-            ).fetchone()
-            if (
-                not grupo
-                or ":" in grupo[0]
-                or "palavras_por_minuto_estimadas"
-                not in ritmo(
-                    [
-                        json.loads(r[0])
-                        for r in db.execute(
-                            "SELECT metricas FROM amostras WHERE aula=? AND referencia=?",
-                            (aula, grupo[0]),
-                        )
-                    ]
-                )
-            ):
-                raise ValueError("Fluência sem amostra espontânea suficiente.")
-        if habilidade == "pronúncia":
-            dado = db.execute(
-                "SELECT metricas FROM amostras WHERE aula=? AND captura=?",
-                (aula, captura),
-            ).fetchone()
-            if not dado or not json.loads(dado[0]).get("fonemas"):
-                raise ValueError("Sem alinhamento acústico utilizável.")
+        _validar_audio(db, aula, habilidade, captura)
         cur = db.execute(
             """INSERT INTO desempenho VALUES(?,?,?,?,?,?,?)
             ON CONFLICT(aula,habilidade,evento) DO NOTHING""",
@@ -270,7 +301,7 @@ def desempenho(
 # Incorpora escuta de versões antigas sem copiar nem alterar os registros originais.
 MEDIDAS = """
 WITH medidas AS (
- SELECT aula, habilidade, acertos, total, evidencia, instante FROM desempenho
+ SELECT aula, habilidade, acertos, total, evidencia, instante FROM desempenho WHERE total>0
  UNION ALL
  SELECT id, 'compreensão oral', acertos, perguntas, 'Escuta no resumo anterior', fim
  FROM aulas WHERE fim IS NOT NULL AND perguntas>0 AND acertos BETWEEN 0 AND perguntas
@@ -279,34 +310,29 @@ WITH medidas AS (
 """
 
 
-def _progressao(db, nivel):
-    # A promoção continua exigindo avaliação humana/pedagógica do contexto e da autonomia.
-    registros = linhas(
-        db,
-        """SELECT DISTINCT a.cenario, c.habilidade FROM competencias c
-        JOIN desempenho d USING(aula,habilidade,evento) JOIN aulas a ON a.id=c.aula
-        WHERE c.independente AND d.acertos=d.total AND c.nivel=? AND a.fim IS NOT NULL""",
-        nivel,
-    )
-    contextos = sorted({x["cenario"] for x in registros})
-    elegiveis = [
-        h
-        for h in METODOS
-        if len({r["cenario"] for r in registros if r["habilidade"] == h}) >= 2
+def _historico(db):
+    return [
+        dict(aula=a, data=t, habilidades=json.loads(p))
+        for a, t, p in db.execute(
+            "SELECT aula,instante,perfil FROM relatorios ORDER BY aula"
+        )
     ]
-    seguinte = NIVEIS[NIVEIS.index(nivel) + 1] if nivel in NIVEIS[:-1] else None
-    return {
-        "nivel_de_trabalho": nivel,
-        "contextos_com_acerto_integral": contextos,
-        "sondar_nivel": seguinte if elegiveis else None,
-        "habilidades_para_sondar": elegiveis,
-        "criterio": "Verificar autonomia em dois cenários. Um acerto com ajuda não demonstra domínio.",
-    }
 
 
-def _habilidades(db):
-    dados = {}
-    for habilidade in METODOS:
+def _perfil(db):
+    anterior = db.execute(
+        "SELECT perfil FROM relatorios ORDER BY aula DESC LIMIT 1"
+    ).fetchone()
+    niveis = (
+        {k: v["consolidado"] for k, v in json.loads(anterior[0]).items()}
+        if anterior
+        else {}
+    )
+    rows = dom.observacoes(db, agora())
+    dados, grupos = dom.perfil(
+        rows, niveis, dict(db.execute("SELECT id,vencimento FROM cartoes"))
+    )
+    for habilidade, d in dados.items():
         recentes = linhas(
             db,
             MEDIDAS
@@ -314,21 +340,41 @@ def _habilidades(db):
             WHERE habilidade=? ORDER BY instante DESC LIMIT 10""",
             habilidade,
         )
-        provas = linhas(
-            db,
-            """SELECT c.nivel, count(DISTINCT a.cenario) contextos, max(d.instante) data
-            FROM competencias c JOIN desempenho d USING(aula,habilidade,evento) JOIN aulas a ON a.id=c.aula
-            WHERE c.habilidade=? AND c.independente AND d.acertos=d.total GROUP BY c.nivel ORDER BY data DESC""",
-            habilidade,
+        d.update(
+            acertos=sum(r["acertos"] for r in recentes),
+            total=sum(r["total"] for r in recentes),
+            recentes=recentes[:3],
         )
-        dados[habilidade] = {
-            "nivel": next((r["nivel"] for r in provas if r["contextos"] >= 2), None),
-            "sondagem": provas,
-            "acertos": sum(r["acertos"] for r in recentes),
-            "total": sum(r["total"] for r in recentes),
-            "recentes": recentes[:3],
-        }
-    return dados
+    return dados, grupos, rows
+
+
+def _habilidades(db):
+    return _perfil(db)[0]
+
+
+def _progressao(db, nivel, perfil=None):
+    hab, _, rows = perfil or _perfil(db)
+    elegiveis = [
+        h for h, r in hab.items() if r["nivel"] == nivel and r["situacao"] == "VERDE"
+    ]
+    return dict(
+        nivel_de_trabalho=nivel,
+        contextos_com_acerto_integral=sorted(
+            {
+                r["cenario"]
+                for r in rows
+                if r["nivel"] == nivel
+                and r["independente"]
+                and r["total"]
+                and r["total"] == r["acertos"]
+            }
+        ),
+        sondar_nivel=dom.seguinte(nivel)
+        if elegiveis and nivel != "C2" and nivel in dom.ESCALA
+        else None,
+        habilidades_para_sondar=elegiveis,
+        criterio="Por competência, com tarefas autônomas, retenção e transferência em três aulas ou mais.",
+    )
 
 
 def _semana(db, dias=7):
@@ -359,14 +405,22 @@ def _semana(db, dias=7):
     }
 
 
-def _estrategia(db):
-    habilidades = _habilidades(db)
+def _estrategia(db, perfil=None):
+    habilidades, grupos, rows = perfil or _perfil(db)
+    prioridades = [g["habilidade"] for g in grupos if g["prioridade"] > 0]
+    prioridades.extend(
+        r["habilidade"]
+        for r in reversed(rows)
+        if r["resultado"] in dom.APOIO and r["dias"] < 7
+    )
     taxas = {
         k: v["acertos"] / v["total"]
         for k, v in habilidades.items()
         if v["total"] and v["acertos"] < v["total"]
     }
-    if taxas:
+    if prioridades:
+        foco = prioridades[0]
+    elif taxas:
         foco = min(taxas, key=taxas.get)
     elif db.execute(
         "SELECT 1 FROM cartoes WHERE vencimento<=?", (iso(agora()),)
@@ -398,16 +452,21 @@ def progresso() -> dict[str, Any]:
             FROM aulas WHERE fim IS NOT NULL ORDER BY id DESC LIMIT 10""",
         )
         hoje = iso(agora())
+        perfil = _perfil(db)
+        ultima = db.execute(
+            "SELECT plano FROM sessoes ORDER BY aula DESC LIMIT 1"
+        ).fetchone()
+        duracao = json.loads(ultima[0]).get("duracao", 30) if ultima else 30
         return {
             "nivel": historico[0]["nivel"] if historico else "A1 provisório",
             "cenarios": list(CENARIOS),
-            "habilidades": _habilidades(db),
+            "habilidades": perfil[0],
             "semana": _semana(db),
             "preferencias": _prefs(db),
             "tempo_estudado_s": db.execute(
                 "SELECT sum(segundos) FROM atividade"
             ).fetchone()[0],
-            "planos": _planos(db),
+            "planos": _planos(db, duracao, atual["cenario"] if atual else None, perfil),
             "pendentes_correcao": linhas(
                 db,
                 """SELECT e.* FROM erros e
@@ -417,8 +476,10 @@ def progresso() -> dict[str, Any]:
             "retornos": linhas(
                 db, "SELECT * FROM retornos ORDER BY rowid DESC LIMIT 5"
             ),
-            "sugestao": _estrategia(db),
-            "progressao": _progressao(db, historico[0]["nivel"] if historico else "A1"),
+            "sugestao": _estrategia(db, perfil),
+            "progressao": _progressao(
+                db, historico[0]["nivel"] if historico else "A1", perfil
+            ),
             "ultimas_analises": linhas(
                 db,
                 "SELECT referencia,captura,instante FROM amostras ORDER BY instante DESC LIMIT 5",
@@ -461,7 +522,31 @@ def progresso() -> dict[str, Any]:
 def iniciar(
     cenario: str | None = None,
     minutos: Literal[5, 15, 30, 45, 60] = 30,
-    modo: Literal["aula", "nivelamento", "semanal", "mensal", "livre"] = "aula",
+    modo: Literal[
+        "aula",
+        "nivelamento",
+        "micro",
+        "semanal",
+        "mensal",
+        "trimestral",
+        "retencao",
+        "mudanca",
+        "reavaliacao",
+        "livre",
+    ] = "aula",
+    estilo: Literal[
+        "imediata",
+        "equilibrada",
+        "final",
+        "imersao",
+        "livre",
+        "intensiva",
+        "revisao",
+        "simulado",
+        "entrevista",
+        "profissional",
+    ]
+    | None = None,
 ) -> dict[str, Any]:
     """Abra ou retome a única aula ativa. Sem cenário, alterne a partir de cotidiano."""
     with banco() as db:
@@ -473,6 +558,13 @@ def iniciar(
         if minutos not in DURACOES:
             raise ValueError("Duração inválida.")
         if not atual:
+            if cenario is None and estilo == "entrevista":
+                cenario = "entrevista"
+            if cenario is None and (
+                _prefs(db).get("cenario_alvo")
+                or db.execute("SELECT 1 FROM relatorios WHERE interesse>0").fetchone()
+            ):
+                cenario = _planos(db, minutos)["proximas"][0]["cenario"]
             if cenario is None:
                 ultima = db.execute(
                     "SELECT cenario FROM aulas ORDER BY id DESC LIMIT 1"
@@ -500,11 +592,29 @@ def iniciar(
             plano = roteiro(
                 atual["cenario"], 1, minutos, rodada, anterior[0] if anterior else "A1"
             )
-            estrategia = _estrategia(db)
-            nivel_foco = _habilidades(db)[estrategia["foco"]]["nivel"]
+            perfil = _perfil(db)
+            estrategia = _estrategia(db, perfil)
+            hp = perfil[0][estrategia["foco"]]
+            nivel_foco = hp["em_desenvolvimento"] or hp["nivel"] or hp["provisorio"]
             if nivel_foco:
                 plano = roteiro(atual["cenario"], 1, minutos, rodada, nivel_foco)
-            plano.update(estrategia, modo=modo, planos=_planos(db))
+            estilo = estilo or ("livre" if modo == "livre" else "equilibrada")
+            planos = _planos(db, minutos, atual["cenario"], perfil)
+            if modo == "aula" and "reavaliacao" in planos["avaliacoes"]:
+                modo = "reavaliacao"
+            plano.update(
+                estrategia,
+                modo=modo,
+                estilo=estilo,
+                politica=pedagogia()["modes"][estilo],
+                planos=planos,
+            )
+            if modo in ped.AVALIACOES:
+                plano["metodo"] = (
+                    "Sondar com tarefas novas e avaliar só a resposta observada."
+                )
+                if modo in ped.JANELAS:
+                    plano["balanco"] = _semana(db, ped.JANELAS[modo])
             if anterior:
                 # Troque parte do tempo de aquecimento pelo foco prioritário, sem mudar a duração.
                 destino = {
@@ -739,6 +849,7 @@ def encerrar(
     nivel: NIVEL,
     acertos: int | None = None,
     perguntas: int | None = None,
+    interesse: Literal[-1, 0, 1] | None = None,
 ) -> dict[str, Any]:
     """Feche com nível de trabalho, resumo e plano. Só conte perguntas de áudio ouvido."""
     if (acertos, perguntas) != (None, None) and (
@@ -750,6 +861,7 @@ def encerrar(
         raise ValueError("Informe o par acertos e perguntas válido ou omita ambos.")
     with banco() as db:
         aberta(db, aula)
+
         if (
             perguntas is not None
             and not db.execute(
@@ -778,7 +890,8 @@ def encerrar(
             WHERE id=?""",
             (iso(agora()), resumo, plano, nivel, acertos, perguntas, aula),
         )
-    resultado = {"aula": aula, "encerrada": True, "nivel": nivel}
+        rel = _fechar(db, aula, interesse)
+    resultado = {"aula": aula, "encerrada": True, "nivel": nivel, "relatorio": rel}
     try:
         resultado.update(backup())
     except (OSError, sqlite3.Error, ValueError) as exc:
@@ -798,8 +911,11 @@ def preferencias(
     motor: Literal["auto", "local", "Piper", "Windows"] | None = None,
     meta_minutos: Annotated[int, Field(ge=5, le=1000)] | None = None,
     legendas: bool | None = None,
+    cenario_alvo: str | None = None,
 ) -> dict[str, Any]:
     """Consulte ou altere preferências. Não persiste consentimento de captura."""
+    if cenario_alvo and cenario_alvo not in CENARIOS:
+        raise ValueError("Objetivo desconhecido.")
     campos = locals().copy()
     with banco() as db:
         db.executemany(
@@ -809,23 +925,18 @@ def preferencias(
         return _prefs(db)
 
 
-def _planos(db):
-    foco = _estrategia(db)
-    fracos = [h for h, r in _habilidades(db).items() if r["total"] > r["acertos"]]
-    return {
-        "semana": {
-            "meta_minutos": _prefs(db).get("meta_minutos", 90),
-            "prioridade": foco["foco"],
-            "pratica": foco["metodo"],
-            "revisar": fracos,
-        },
-        "mes": [
-            f"Sondar {foco['foco']} num tema familiar",
-            foco["metodo"],
-            "Transferir para um novo interlocutor",
-            "Comparar duas produções independentes em cenários diferentes",
-        ],
-    }
+def _planos(db, minutos=30, cenario=None, perfil=None):
+    perfil = perfil or _perfil(db)
+    return ped.planos(
+        db,
+        agora(),
+        *perfil,
+        _prefs(db),
+        _estrategia(db, perfil)["foco"],
+        minutos,
+        cenario,
+        _acustica(db)[-2:],
+    )
 
 
 def planejar(
@@ -866,6 +977,8 @@ def planejar(
             "agente": "teacher_en",
             "token": token,
             "motivo": motivo,
+            "plano": _plano(db, aula).get("planos", {}).get("atual"),
+            "prioridades": _estrategia(db)["foco"],
         }
 
 
@@ -944,3 +1057,365 @@ def cronometro(
             "UPDATE sessoes SET estado=? WHERE aula=?", (json.dumps(estado), aula)
         )
         return resposta
+
+
+def _plano(db, aula):
+    row = db.execute("SELECT plano FROM sessoes WHERE aula=?", (aula,)).fetchone()
+    if not row:
+        raise ValueError("Retome a aula com iniciar antes da avaliação.")
+    return dict(json.loads(row[0]), aula=aula)
+
+
+def diagnostico_linguistico(aula: int, faceta: str | None = None) -> dict[str, Any]:
+    """Obtenha apenas a próxima tarefa adaptativa. Para começar use iniciar(modo='nivelamento'). Não liga o microfone."""
+    if faceta is not None and faceta not in dom.FACETAS:
+        raise ValueError(", ".join(dom.FACETAS))
+    with banco() as db:
+        aberta(db, aula)
+        skills, grupos, rows = _perfil(db)
+        serie = [r for r in rows if r["aula"] == aula and r["resultado"] != "legado"]
+        plano = _plano(db, aula)
+        tarefa = ped.sondagem(plano, serie, faceta, skills, grupos)
+        tempo = db.execute(
+            "SELECT sum(segundos) FROM atividade WHERE aula=?", (aula,)
+        ).fetchone()[0]
+        tarefa.update(
+            segundos_medidos=tempo,
+            encerrar=bool(tempo and tempo >= plano["duracao"] * 60),
+            facetas_disponiveis=list(dom.FACETAS),
+        )
+        return tarefa
+
+
+def avaliar(
+    aula: int,
+    evento: Texto,
+    faceta: Texto,
+    nivel: NIVEL,
+    tarefa: Texto,
+    item: Texto,
+    evidencia: Texto,
+    resultado: Literal[
+        "independente",
+        "hesitação",
+        "autocorreção",
+        "ajuda",
+        "explicação",
+        "parcial",
+        "erro",
+        "insuficiente",
+        "transcrição",
+    ],
+    modalidade: Literal["voz", "texto"],
+    pistas: Annotated[int, Field(ge=0, le=20)] = 0,
+    confiabilidade: Literal["direta", "parcial", "incerta"] = "direta",
+    transferencia: bool = False,
+    estrategia: Texto | None = None,
+    gravidade: Literal[1, 2, 3] = 1,
+    cartao: int | None = None,
+    captura: str | None = None,
+    inteligivel: bool | None = None,
+    espontaneo: bool = False,
+) -> dict[str, Any]:
+    """Uma observação por competência e evento. Tarefa identifica o desafio real, item agrupa a estrutura ou som. Indique transferência só em uso inédito. Direta exige observação segura."""
+    if faceta not in dom.FACETAS or nivel not in dom.ESCALA:
+        raise ValueError(f"Verifique nível ou faceta. Opções {list(dom.FACETAS)}.")
+    h = dom.FACETAS[faceta]
+    if (h in ("leitura", "escrita") and modalidade != "texto") or (
+        h not in ("leitura", "escrita", "gramática", "vocabulário")
+        and modalidade != "voz"
+    ):
+        raise ValueError("A modalidade não demonstra esta habilidade.")
+    if resultado in dom.SEM_AJUDA and pistas:
+        raise ValueError("Registre o apoio recebido.")
+    if resultado in dom.APOIO:
+        pistas = max(1, pistas)
+    if confiabilidade == "incerta" and resultado not in dom.INCERTAS:
+        raise ValueError("Confira o áudio ou marque evidência insuficiente.")
+    if resultado not in (*dom.PESOS, *dom.INCERTAS) or not 0 <= pistas <= 20:
+        raise ValueError("Verifique resultado e pistas.")
+    if espontaneo and resultado not in dom.SEM_AJUDA:
+        raise ValueError("Produção espontânea exige autonomia.")
+    with banco() as db:
+        tipo = "avaliar:" + h
+        if previo := _anterior(db, aula, tipo, evento):
+            return previo
+        aberta(db, aula)
+        plano = _plano(db, aula)
+        if (
+            cartao is not None
+            and not db.execute("SELECT 1 FROM cartoes WHERE id=?", (cartao,)).fetchone()
+        ):
+            raise ValueError("Cartão desconhecido.")
+        utilizavel = resultado in dom.PESOS
+        if captura:
+            amostra = db.execute(
+                "SELECT metricas FROM amostras WHERE captura=? AND aula=?",
+                (captura, aula),
+            ).fetchone()
+            if not amostra or modalidade != "voz":
+                raise ValueError("Captura incompatível.")
+            metrica = json.loads(amostra[0])
+            if utilizavel and (
+                metrica.get("nivel") not in (nivel, None)
+                or metrica.get("qualidade") in ("fraca", "saturada")
+            ):
+                raise ValueError("Verifique a dificuldade e a qualidade da amostra.")
+            if db.execute(
+                "SELECT 1 FROM observacoes WHERE aula=? AND habilidade=? AND json_extract(dados,'$.captura')=? AND json_extract(dados,'$.resultado') NOT IN ('insuficiente','transcrição')",
+                (aula, h, captura),
+            ).fetchone():
+                raise ValueError("Amostra já avaliada nesta habilidade.")
+        if utilizavel:
+            _validar_audio(db, aula, h, captura)
+        if inteligivel is not None and (not utilizavel or not captura):
+            raise ValueError(
+                "Inteligibilidade requer escuta humana de uma amostra utilizável."
+            )
+        autonomia = resultado in dom.SEM_AJUDA
+        dados = dict(
+            faceta=faceta,
+            tarefa=dom.chave(tarefa),
+            item=dom.chave(item),
+            modalidade=modalidade,
+            pistas=pistas,
+            confiabilidade={"direta": 1, "parcial": 0.5, "incerta": 0}[confiabilidade],
+            transferencia=transferencia,
+            estrategia=estrategia or METODOS[h],
+            gravidade=gravidade,
+            cartao=cartao,
+            captura=captura,
+            inteligivel=inteligivel,
+            espontaneo=espontaneo,
+            resultado=resultado,
+            modo=plano["modo"],
+        )
+        if not db.execute(
+            "INSERT OR IGNORE INTO desempenho VALUES(?,?,?,?,?,?,?)",
+            (
+                aula,
+                h,
+                evento,
+                int(autonomia or resultado in dom.APOIO),
+                int(utilizavel),
+                evidencia,
+                iso(agora()),
+            ),
+        ).rowcount:
+            raise ValueError("Evento já associado a outra medida.")
+        db.execute(
+            "INSERT INTO competencias VALUES(?,?,?,?,?)",
+            (aula, h, evento, nivel, int(autonomia)),
+        )
+        db.execute(
+            "INSERT INTO observacoes VALUES(?,?,?,?)",
+            (aula, h, evento, json.dumps(dados)),
+        )
+        rows = [
+            r
+            for r in dom.observacoes(db, agora())
+            if r["aula"] == aula and r["resultado"] != "legado"
+        ]
+        r = next(r for r in rows if r["habilidade"] == h and r["evento"] == evento)
+        return _salvar(
+            db,
+            aula,
+            tipo,
+            evento,
+            dict(
+                evento=evento,
+                habilidade=h,
+                resultado=resultado,
+                transferencia=r["transferencia"],
+                retencao=r["retencao"],
+                adaptacao=ped.adaptar(rows, plano, faceta),
+            ),
+        )
+
+
+def _acustica(db):
+    import pronuncia
+
+    return pronuncia.longitudinal(db)
+
+
+def _fsrs(db):
+    revisoes = linhas(
+        db,
+        "SELECT r.id,aula,cartao,ingles,nota,instante FROM revisoes r JOIN cartoes c ON c.id=r.cartao ORDER BY r.id",
+    )
+    anteriores = set()
+    testes = []
+    for r in revisoes:
+        if r["cartao"] in anteriores:
+            testes.append(r)
+        anteriores.add(r["cartao"])
+    return dict(
+        retencao=dom.taxa(sum(r["nota"] >= 2 for r in testes), len(testes)),
+        testes=len(testes),
+        evidencias=testes,
+    )
+
+
+def _facetas(rows, db=None):
+    anterior = (
+        db.execute(
+            "SELECT relatorio FROM relatorios ORDER BY aula DESC LIMIT 1"
+        ).fetchone()
+        if db
+        else None
+    )
+    niveis = json.loads(anterior[0]).get("niveis_facetas", {}) if anterior else {}
+    return {
+        f: dom.classificar([r for r in rows if r["faceta"] == f], niveis.get(f))
+        for f in dom.FACETAS
+    }
+
+
+def panorama(db):
+    skills, grupos, rows = _perfil(db)
+    vocab = {
+        f: sorted(
+            {
+                r["item"]
+                for r in rows
+                if r["faceta"] == "vocabulário " + f
+                and r["resultado"] in dom.SEM_AJUDA
+                and r["confiabilidade"] >= 0.75
+            }
+        )
+        for f in ("ativo", "passivo")
+    }
+    return dict(
+        habilidades=skills,
+        facetas=_facetas(rows, db),
+        dificuldades=grupos,
+        periodos=dom.periodos(rows),
+        historico=_historico(db),
+        vocabulario=vocab,
+        fsrs=_fsrs(db),
+        acustica=_acustica(db),
+        pontos_fortes=[
+            dict(
+                item=r["item"],
+                faceta=r["faceta"],
+                aula=r["aula"],
+                evento=r["evento"],
+                evidencia=r["evidencia"],
+            )
+            for r in rows
+            if r.get("espontaneo") and r["confiabilidade"] >= 0.75
+        ],
+        estrategias=ped.aprendizagem(rows),
+        observacoes=rows,
+    )
+
+
+def evolucao(
+    habilidade: str | None = None,
+    alvo: NIVEL | None = None,
+    limite: Annotated[int, Field(ge=1, le=100)] = 15,
+) -> dict[str, Any]:
+    """Consulte trajetória, lacunas para o nível alvo, evidências, taxas e comparações de períodos equivalentes."""
+    if habilidade and habilidade not in METODOS:
+        raise ValueError("Habilidade desconhecida.")
+    with banco() as db:
+        p = panorama(db)
+        if habilidade:
+            p["habilidades"] = {habilidade: p["habilidades"][habilidade]}
+            for k in ("observacoes", "dificuldades"):
+                p[k] = [r for r in p[k] if r["habilidade"] == habilidade]
+            p["periodos"] = dom.periodos(p["observacoes"])
+        if alvo:
+            for d in p["habilidades"].values():
+                d["para_" + alvo] = next(
+                    (x["faltam"] for x in d["sondagem"] if x["nivel"] == alvo),
+                    ["sondar sem ajuda"],
+                )
+        for k in ("observacoes", "historico", "pontos_fortes", "acustica"):
+            p[k] = p[k][-limite:]
+        return p
+
+
+def _fechar(db, aula, interesse):
+    plano = _plano(db, aula)
+    skills, grupos, rows = _perfil(db)
+    serie = [r for r in rows if r["aula"] == aula]
+    niveis_facetas = {f: v["consolidado"] for f, v in _facetas(rows, db).items()}
+    agora_utc = iso(agora())
+    campos = (
+        "consolidado",
+        "em_desenvolvimento",
+        "provisorio",
+        "situacao",
+        "pontos",
+        "confianca",
+        "nivel_medido",
+        "reavaliar",
+        "evidencias",
+    )
+    resumo = {h: {k: r[k] for k in campos} for h, r in skills.items()}
+    db.execute(
+        "INSERT INTO relatorios VALUES(?,?,?,?,?,?)",
+        (aula, agora_utc, interesse, json.dumps(resumo), "{}", "{}"),
+    )
+    planos = _planos(db, plano["duracao"], perfil=(skills, grupos, rows))
+    proxima = planos["proximas"][0]
+    positivos = [
+        r
+        for r in serie
+        if r["resultado"] in dom.SEM_AJUDA and r["confiabilidade"] >= 0.75
+    ]
+    taxas = dom.taxas(serie)
+    c = taxas["resultados"]
+    rel = dict(
+        aula=aula,
+        data=agora_utc,
+        tema=plano["cenario"],
+        modo=plano["modo"],
+        perfil=resumo,
+        niveis_facetas=niveis_facetas,
+        segundos_ativos=db.execute(
+            "SELECT sum(segundos) FROM atividade WHERE aula=?", (aula,)
+        ).fetchone()[0],
+        objetivos_alcancados=[r["evidencia"] for r in positivos],
+        tentativas=taxas,
+        independentes=c.get("independente", 0),
+        com_ajuda=sum(c.get(k, 0) for k in dom.APOIO),
+        autocorrecoes=c.get("autocorreção", 0),
+        erros=[r["evidencia"] for r in serie if r["resultado"] in dom.FALHAS],
+        correcoes=linhas(
+            db, "SELECT padrao,tentativa,correcao FROM erros WHERE aula=?", aula
+        ),
+        novas_expressoes=[
+            x[0]
+            for x in db.execute("SELECT ingles FROM cartoes WHERE criado_na=?", (aula,))
+        ],
+        vocabulario_consolidado=skills["vocabulário"]["dominadas"],
+        acustica=[x for x in _acustica(db) if x["aula"] == aula],
+        pontos_fortes=sorted({x["item"] for x in positivos if x["espontaneo"]}),
+        prioridades=[g["item"] for g in grupos if g["prioridade"]][:5],
+        proxima_revisao=db.execute("SELECT min(vencimento) FROM cartoes").fetchone()[0],
+        proxima_aula=proxima,
+        para_casa=proxima["exercicios"][-1],
+        facetas={k: v for k, v in _facetas(serie).items() if v["evidencias"]},
+    )
+    db.execute(
+        "UPDATE relatorios SET relatorio=?,planos=? WHERE aula=?",
+        (json.dumps(rel), json.dumps(planos), aula),
+    )
+    return rel
+
+
+def relatorio(aula: int | None = None) -> dict[str, Any]:
+    """Recupere o balanço e o planejamento preservados no encerramento da aula."""
+    with banco() as db:
+        r = db.execute(
+            "SELECT relatorio,planos FROM relatorios WHERE ? IS NULL OR aula=? ORDER BY aula DESC LIMIT 1",
+            (aula, aula),
+        ).fetchone()
+        return (
+            dict(relatorio=json.loads(r[0]), planos=json.loads(r[1]))
+            if r
+            else dict(aviso="Sem relatório da versão 3 para essa consulta.")
+        )

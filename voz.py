@@ -86,7 +86,20 @@ COMANDOS = {
         "tentar": "quero tentar novamente|let me try again|i want to try again",
         "reformular": "nao entendi|i didnt understand|i dont understand",
         "pausar": "pausar|pausa|pare|parar|stop|pause|so texto|text only",
-        "continuar": "continuar|continue|resume",
+        "continuar": "continuar|continue|resume|vamos continuar de onde paramos|lets pick up where we left off|continue where we left off",
+        "nivel": "qual e meu nivel|qual o meu nivel|what is my level|whats my level",
+        "nivelamento": "faz meu diagnostico completo|faca meu diagnostico completo|give me a full assessment|start my placement test",
+        "evolucao_pronuncia": "como esta minha pronuncia|how is my pronunciation|hows my pronunciation",
+        "acertos": "o que ja aprendi|what have i learned",
+        "erros": "onde estou errando mais|where do i make the most mistakes",
+        "mes": "quanto evolui este mes|how much have i improved this month",
+        "revisao": "quero revisar meus erros|i want to review my mistakes",
+        "simulado": "quero fazer uma prova|i want to take a test",
+        "livre": "quero conversar livremente|i want to chat freely|lets just talk",
+        "semana": "qual e meu plano desta semana|whats my plan for this week|what is my plan for this week",
+        "entrevista": "me prepara para uma entrevista internacional|prepare me for an international interview",
+        "evolucao": "me mostra minha evolucao|show me my progress",
+        "iniciar": "comecar aula|start lesson|start the lesson|lets practice",
         "encerrar": "encerrar aula|end lesson|end the lesson|finish the lesson",
     }.items()
     for palavra in lista.split("|")
@@ -95,7 +108,12 @@ COMANDOS = {
 
 def comando(texto):
     sem_acentos = unicodedata.normalize("NFD", texto.lower())
-    return COMANDOS.get(" ".join(re.sub("[^a-z ]", "", sem_acentos).split()))
+    frase = " ".join(re.sub("[^a-z0-9 ]", "", sem_acentos).split())
+    alvo = re.fullmatch(
+        r"(?:o que falta para chegar ao|ja estou preparado para o|am i ready for|what do i need to reach) ([abc]) ?([12])",
+        frase,
+    )
+    return "alvo_" + alvo[1].upper() + alvo[2] if alvo else COMANDOS.get(frase)
 
 
 def _guardar(cache, chave, valor):
@@ -259,7 +277,8 @@ def ouvir(
             except sd.PortAudioError:
                 if PARAR.wait(0.2):
                     return {"texto": "", "cancelado": True}
-                taxa = int(sd.query_devices(kind="input")["default_samplerate"])
+                dispositivo = sd.query_devices(kind="input")
+                taxa = int(dispositivo["default_samplerate"])
                 dados = captura.gravar(
                     sd, taxa, limite, PARAR, tipo, tecla if apertar else None
                 )
@@ -301,6 +320,10 @@ def ouvir(
                     for k, v in r["pistas"].items()
                     if k not in ("divergencias_de_texto", "wav2vec2")
                 }
+                if dispositivo.get("name"):
+                    limpo["microfone"] = sha256(
+                        f"{dispositivo['name']}|{dispositivo['default_samplerate']}".encode()
+                    ).hexdigest()[:12]
                 _guardar(CAPTURAS, ident, (grupo, limpo))
         if evento:
             _guardar(ULTIMOS, ("ouvir", evento), r)

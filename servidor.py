@@ -17,6 +17,10 @@ mcp = FastMCP("TeacherEN", log_level="WARNING")
 
 for funcao in (
     memoria.progresso,
+    memoria.avaliar,
+    memoria.diagnostico_linguistico,
+    memoria.relatorio,
+    memoria.evolucao,
     memoria.planejar,
     memoria.cronometro,
     pronuncia.sons,
@@ -148,7 +152,9 @@ mcp.add_tool(em_thread(conversar))
 mcp.add_tool(em_thread(falar))
 
 
-def guardar_analise(aula: int, captura: str) -> dict[str, object]:
+def guardar_analise(
+    aula: int, captura: str, nivel: memoria.NIVEL | None = None
+) -> dict[str, object]:
     """Guarde só métricas desta captura autorizada. Compare com a mesma frase, sem inferir melhora."""
     import json
 
@@ -160,6 +166,17 @@ def guardar_analise(aula: int, captura: str) -> dict[str, object]:
         if captura not in voz.CAPTURAS:
             raise ValueError("Captura inexistente ou expirada.")
         referencia, dados = voz.CAPTURAS[captura]
+        if not nivel:
+            nivel = memoria._plano(db, aula).get("nivel")
+        dados = dict(dados, nivel=nivel)
+        referencia += (
+            "|"
+            + str(nivel)
+            + "|"
+            + dados.get("microfone", "?")
+            + "|"
+            + dados.get("qualidade", "?")
+        )
         ultima = db.execute(
             "SELECT metricas FROM amostras WHERE referencia=? ORDER BY instante DESC LIMIT 1",
             (referencia,),
@@ -191,7 +208,11 @@ def guardar_analise(aula: int, captura: str) -> dict[str, object]:
             "SELECT max(aula) FROM amostras WHERE referencia=? AND aula<?",
             (referencia, aula),
         ).fetchone()[0]
-        atual = grupo(aula) if ":" not in referencia else None
+        atual = (
+            grupo(aula)
+            if ":" not in referencia and not referencia.startswith("repeticao")
+            else None
+        )
         anterior_grupo = grupo(anterior_aula) if atual and anterior_aula else None
         diferenca = {
             k: round(dados[k] - antes[k], 3)
@@ -202,7 +223,8 @@ def guardar_analise(aula: int, captura: str) -> dict[str, object]:
                 "tom_final_semitons",
                 "palavras_por_minuto_estimadas",
             )
-            if isinstance(dados.get(k), (float, int))
+            if dados.get("qualidade") not in ("fraca", "saturada")
+            and isinstance(dados.get(k), (float, int))
             and isinstance(antes.get(k), (float, int))
         }
         return memoria._salvar(

@@ -47,6 +47,46 @@
     [
       "right",
       "light"
+    ],
+    [
+      "thin",
+      "sin"
+    ],
+    [
+      "thick",
+      "sick"
+    ],
+    [
+      "rate",
+      "late"
+    ],
+    [
+      "red",
+      "led"
+    ],
+    [
+      "road",
+      "load"
+    ],
+    [
+      "seat",
+      "sit"
+    ],
+    [
+      "feel",
+      "fill"
+    ],
+    [
+      "pool",
+      "pull"
+    ],
+    [
+      "price",
+      "prize"
+    ],
+    [
+      "back",
+      "bag"
     ]
   ],
   "referencias": {
@@ -119,7 +159,76 @@
     "press the button to pair it": "p ɹ ɛ s ð ə b ʌ t ə n t ə p ɛ ɹ ɪ t",
     "plug it in first": "p l ʌ ɡ ɪ t ɪ n f ɜː ɹ s t",
     "i'll hand it off at noon": "aɪ l h æ n d ɪ ɾ ɔː f æ t n uː n",
-    "can you take over tomorrow": "k ə n j uː t eɪ k oʊ v ɚ t ə m ɑː ɹ oʊ"
+    "can you take over tomorrow": "k ə n j uː t eɪ k oʊ v ɚ t ə m ɑː ɹ oʊ",
+    "thin": "θ ɪ n",
+    "sin": "s ɪ n",
+    "thick": "θ ɪ k",
+    "sick": "s ɪ k",
+    "thank": "θ æ ŋ k",
+    "thought": "θ ɔː t",
+    "both": "b oʊ θ",
+    "mouth": "m aʊ θ",
+    "tooth": "t uː θ",
+    "teeth": "t iː θ",
+    "they": "ð eɪ",
+    "day": "d eɪ",
+    "those": "ð oʊ z",
+    "though": "ð oʊ",
+    "breathe": "b ɹ iː ð",
+    "breath": "b ɹ ɛ θ",
+    "other": "ʌ ð ɚ",
+    "mother": "m ʌ ð ɚ",
+    "rate": "ɹ eɪ t",
+    "late": "l eɪ t",
+    "read": "ɹ iː d",
+    "lead": "l iː d",
+    "red": "ɹ ɛ d",
+    "led": "l ɛ d",
+    "road": "ɹ oʊ d",
+    "load": "l oʊ d",
+    "run": "ɹ ʌ n",
+    "room": "ɹ uː m",
+    "water": "w ɔː ɾ ɚ",
+    "better": "b ɛ ɾ ɚ",
+    "city": "s ɪ ɾ i",
+    "later": "l eɪ ɾ ɚ",
+    "editing": "ɛ d ɪ ɾ ɪ ŋ",
+    "today": "t ə d eɪ",
+    "about": "ə b aʊ t",
+    "support": "s ə p ɔː ɹ t",
+    "seat": "s iː t",
+    "sit": "s ɪ t",
+    "feel": "f iː l",
+    "fill": "f ɪ l",
+    "pool": "p uː l",
+    "pull": "p ʊ l",
+    "price": "p ɹ aɪ s",
+    "prize": "p ɹ aɪ z",
+    "back": "b æ k",
+    "bag": "b æ ɡ",
+    "link": "l ɪ ŋ k",
+    "screen": "s k ɹ iː n",
+    "stream": "s t ɹ iː m",
+    "tests": "t ɛ s t s",
+    "played": "p l eɪ d",
+    "walked": "w ɔː k t",
+    "wanted": "w ɑː n t ɪ d",
+    "needed": "n iː d ɪ d",
+    "shipped": "ʃ ɪ p t",
+    "fixed": "f ɪ k s t",
+    "cats": "k æ t s",
+    "dogs": "d ɔː ɡ z",
+    "boxes": "b ɑː k s ɪ z",
+    "changes": "tʃ eɪ n dʒ ɪ z",
+    "trees": "t ɹ iː z",
+    "builds": "b ɪ l d z",
+    "a better rate": "ə b ɛ ɾ ɚ ɹ eɪ t",
+    "a glass of water": "ə ɡ l æ s ə v w ɔː ɾ ɚ",
+    "we can do it": "w iː k ə n d uː ɪ t",
+    "pick it up": "p ɪ k ɪ ɾ ʌ p",
+    "let me know": "l ɛ m i n oʊ",
+    "we fixed it": "w iː f ɪ k s t ɪ t",
+    "those three things": "ð oʊ z θ ɹ iː θ ɪ ŋ z"
   },
   "exercicios": {
     "th": "Compare think/sink e then/den. Sinta a vibração em then.",
@@ -132,6 +241,13 @@
     "ed": "Compare walked /t/, played /d/ e wanted /ɪd/.",
     "plural": "Alterne cats /s/, trees /z/ e boxes /ɪz/.",
     "grupos": "Diga three trees em blocos, evitando vogais extras.",
-    "ritmo": "Em we SHIP it, destaque ship e ligue o p ao it."
+    "ritmo": "Em we SHIP it, destaque ship e ligue o p ao it.",
+    "flap": "Peça a glass of water. Experimente /ɾ/ em water e better. O /t/ pleno também é legítimo.",
+    "fracas": "Em we can do it reduza can para /kən/ quando o foco for do.",
+    "ligação": "Ao retirar um pedido diga pick it up em um bloco, ligando o /k/ a it.",
+    "tonica": "Ao citar um prazo, contraste toDAY com LAter. Reduza a sílaba átona.",
+    "frase": "Compare WE fixed it e we FIXED it. Quem fez? O problema foi resolvido?",
+    "reducoes": "Para pedir confirmação informal use let me know. Compare let me e lemme.",
+    "th_sonoro": "Liste those three things. Observe /ð/ em those e /θ/ em three."
   }
 }
