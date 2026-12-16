@@ -320,7 +320,7 @@ def validar(dados):
                     )
                     ok = isinstance(x, dict) and all(texto(x.get(z)) for z in campos)
                 elif chave == "dialogues":
-                    ok = isinstance(x, list) and len(x) >= 2 and all(map(texto, x))
+                    ok = isinstance(x, list) and len(x) >= 3 and all(map(texto, x))
                 else:
                     ok = texto(x)
                 if not ok:

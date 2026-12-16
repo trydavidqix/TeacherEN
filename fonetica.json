@@ -1,20 +1,137 @@
 {
-  "pares":[["ship","sheep"],["live","leave"],["think","sink"],["three","tree"],["bad","bed"],["full","fool"],["rice","rise"],["vest","west"],["hat","at"],["walk","work"],["then","den"],["right","light"]],
-  "referencias":{
-    "ship":"ʃ ɪ p","sheep":"ʃ iː p","live":"l ɪ v","leave":"l iː v","think":"θ ɪ ŋ k","sink":"s ɪ ŋ k","three":"θ ɹ iː","tree":"t ɹ iː","bad":"b æ d","bed":"b ɛ d","full":"f ʊ l","fool":"f uː l","rice":"ɹ aɪ s","rise":"ɹ aɪ z","vest":"v ɛ s t","west":"w ɛ s t","hat":"h æ t","at":"æ t","walk":"w ɔː k","work":"w ɜː ɹ k","then":"ð ɛ n","den":"d ɛ n","right":"ɹ aɪ t","light":"l aɪ t",
-    "a ship":"ə ʃ ɪ p","a sheep":"ə ʃ iː p","we ship it":"w iː ʃ ɪ p ɪ t","three trees":"θ ɹ iː t ɹ iː z","i work here":"aɪ w ɜː ɹ k h ɪ ɹ","i walked":"aɪ w ɔː k t","two cats":"t uː k æ t s","could i get a small coffee to go":"k ʊ d aɪ ɡ ɛ ɾ ə s m ɔː l k ɔː f i t ə ɡ oʊ"
+  "pares": [
+    [
+      "ship",
+      "sheep"
+    ],
+    [
+      "live",
+      "leave"
+    ],
+    [
+      "think",
+      "sink"
+    ],
+    [
+      "three",
+      "tree"
+    ],
+    [
+      "bad",
+      "bed"
+    ],
+    [
+      "full",
+      "fool"
+    ],
+    [
+      "rice",
+      "rise"
+    ],
+    [
+      "vest",
+      "west"
+    ],
+    [
+      "hat",
+      "at"
+    ],
+    [
+      "walk",
+      "work"
+    ],
+    [
+      "then",
+      "den"
+    ],
+    [
+      "right",
+      "light"
+    ]
+  ],
+  "referencias": {
+    "ship": "ʃ ɪ p",
+    "sheep": "ʃ iː p",
+    "live": "l ɪ v",
+    "leave": "l iː v",
+    "think": "θ ɪ ŋ k",
+    "sink": "s ɪ ŋ k",
+    "three": "θ ɹ iː",
+    "tree": "t ɹ iː",
+    "bad": "b æ d",
+    "bed": "b ɛ d",
+    "full": "f ʊ l",
+    "fool": "f uː l",
+    "rice": "ɹ aɪ s",
+    "rise": "ɹ aɪ z",
+    "vest": "v ɛ s t",
+    "west": "w ɛ s t",
+    "hat": "h æ t",
+    "at": "æ t",
+    "walk": "w ɔː k",
+    "work": "w ɜː ɹ k",
+    "then": "ð ɛ n",
+    "den": "d ɛ n",
+    "right": "ɹ aɪ t",
+    "light": "l aɪ t",
+    "a ship": "ə ʃ ɪ p",
+    "a sheep": "ə ʃ iː p",
+    "we ship it": "w iː ʃ ɪ p ɪ t",
+    "three trees": "θ ɹ iː t ɹ iː z",
+    "i work here": "aɪ w ɜː ɹ k h ɪ ɹ",
+    "i walked": "aɪ w ɔː k t",
+    "two cats": "t uː k æ t s",
+    "could i get a small coffee to go": "k ʊ d aɪ ɡ ɛ ɾ ə s m ɔː l k ɔː f i t ə ɡ oʊ",
+    "i'll take a small one": "aɪ l t eɪ k ə s m ɔː l w ʌ n",
+    "does this flight leave at fifteen past six": "d ʌ z ð ɪ s f l aɪ t l iː v æ t f ɪ f t iː n p æ s t s ɪ k s",
+    "could i take a later flight": "k ʊ d aɪ t eɪ k ə l eɪ ɾ ɚ f l aɪ t",
+    "we need to ship the fix this week": "w iː n iː d t ə ʃ ɪ p ð ə f ɪ k s ð ɪ s w iː k",
+    "we can reproduce the bug": "w iː k ə n ɹ iː p ɹ ə d uː s ð ə b ʌ ɡ",
+    "i led a team of three developers": "aɪ l ɛ d ə t iː m ə v θ ɹ iː d ɪ v ɛ l ə p ɚ z",
+    "i owned the rollout": "aɪ oʊ n d ð ə ɹ oʊ l aʊ t",
+    "we finished the tests last night": "w iː f ɪ n ɪ ʃ t ð ə t ɛ s t s l æ s t n aɪ t",
+    "i'll check in tomorrow": "aɪ l tʃ ɛ k ɪ n t ə m ɑː ɹ oʊ",
+    "that rate covers one video per month": "ð æ t ɹ eɪ t k ʌ v ɚ z w ʌ n v ɪ d i oʊ p ɚ m ʌ n θ",
+    "paid usage costs extra": "p eɪ d j uː s ɪ dʒ k ɔː s t s ɛ k s t ɹ ə",
+    "the sound is great for the price": "ð ə s aʊ n d ɪ z ɡ ɹ eɪ t f ɚ ð ə p ɹ aɪ s",
+    "it feels a little tight": "ɪ t f iː l z ə l ɪ ɾ əl t aɪ t",
+    "come along for a walk downtown": "k ʌ m ə l ɔː ŋ f ɚ ə w ɔː k d aʊ n t aʊ n",
+    "we're taking the train": "w ɪ ɹ t eɪ k ɪ ŋ ð ə t ɹ eɪ n",
+    "can you hear me now": "k ə n j uː h ɪ ɹ m iː n aʊ",
+    "let's keep it short": "l ɛ t s k iː p ɪ t ʃ ɔː ɹ t",
+    "let's meet by the bridge": "l ɛ t s m iː t b aɪ ð ə b ɹ ɪ dʒ",
+    "i'll mark the bridge": "aɪ l m ɑː ɹ k ð ə b ɹ ɪ dʒ",
+    "the fare is twelve dollars": "ð ə f ɛ ɹ ɪ z t w ɛ l v d ɑː l ɚ z",
+    "i'll take the next left": "aɪ l t eɪ k ð ə n ɛ k s t l ɛ f t",
+    "can i work in with you": "k æ n aɪ w ɜː ɹ k ɪ n w ɪ ð j uː",
+    "i've got one more set": "aɪ v ɡ ɑː t w ʌ n m ɔː ɹ s ɛ t",
+    "let me show you how it works": "l ɛ t m iː ʃ oʊ j uː h aʊ ɪ t w ɜː ɹ k s",
+    "here's the main feature": "h ɪ ɹ z ð ə m eɪ n f iː tʃ ɚ",
+    "does that include two revisions": "d ʌ z ð æ t ɪ n k l uː d t uː ɹ ɪ v ɪ ʒ ə n z",
+    "can we split the payment": "k ə n w iː s p l ɪ t ð ə p eɪ m ə n t",
+    "i'll send a new link": "aɪ l s ɛ n d ə n uː l ɪ ŋ k",
+    "thanks for your patience": "θ æ ŋ k s f ɚ j ɔː ɹ p eɪ ʃ ə n s",
+    "welcome back to the stream": "w ɛ l k ə m b æ k t ə ð ə s t ɹ iː m",
+    "what are you working on": "w ʌ t ɑː ɹ j uː w ɜː ɹ k ɪ ŋ ɑː n",
+    "let's grab a coffee": "l ɛ t s ɡ ɹ æ b ə k ɑː f i",
+    "we need to check the source": "w iː n iː d t ə tʃ ɛ k ð ə s ɔː ɹ s",
+    "let's look into that": "l ɛ t s l ʊ k ɪ n t uː ð æ t",
+    "press the button to pair it": "p ɹ ɛ s ð ə b ʌ t ə n t ə p ɛ ɹ ɪ t",
+    "plug it in first": "p l ʌ ɡ ɪ t ɪ n f ɜː ɹ s t",
+    "i'll hand it off at noon": "aɪ l h æ n d ɪ ɾ ɔː f æ t n uː n",
+    "can you take over tomorrow": "k ə n j uː t eɪ k oʊ v ɚ t ə m ɑː ɹ oʊ"
   },
-  "exercicios":{
-    "th":"Compare think/sink e then/den. Sinta a vibração em then.",
-    "r":"Compare right/light sem bater a língua no R americano.",
-    "h":"Compare hat/at e deixe sair ar em hat.",
-    "vogais":"Alterne ship/sheep e full/fool. Observe qualidade e duração.",
-    "schwa":"Diga a ship e reduza o artigo a /ə/.",
-    "finais":"Compare rice/rise sem inserir uma vogal no final.",
-    "v-w":"Em vest encoste os dentes no lábio. Em west arredonde os lábios.",
-    "ed":"Compare walked /t/, played /d/ e wanted /ɪd/.",
-    "plural":"Alterne cats /s/, trees /z/ e boxes /ɪz/.",
-    "grupos":"Diga three trees em blocos, evitando vogais extras.",
-    "ritmo":"Em we SHIP it, destaque ship e ligue o p ao it."
+  "exercicios": {
+    "th": "Compare think/sink e then/den. Sinta a vibração em then.",
+    "r": "Compare right/light sem bater a língua no R americano.",
+    "h": "Compare hat/at e deixe sair ar em hat.",
+    "vogais": "Alterne ship/sheep e full/fool. Observe qualidade e duração.",
+    "schwa": "Diga a ship e reduza o artigo a /ə/.",
+    "finais": "Compare rice/rise sem inserir uma vogal no final.",
+    "v-w": "Em vest encoste os dentes no lábio. Em west arredonde os lábios.",
+    "ed": "Compare walked /t/, played /d/ e wanted /ɪd/.",
+    "plural": "Alterne cats /s/, trees /z/ e boxes /ɪz/.",
+    "grupos": "Diga three trees em blocos, evitando vogais extras.",
+    "ritmo": "Em we SHIP it, destaque ship e ligue o p ao it."
   }
 }

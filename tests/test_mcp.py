@@ -52,7 +52,7 @@ class Integracao(unittest.IsolatedAsyncioTestCase):
         params = StdioServerParameters(command=conf["command"], args=conf["args"])
         async with stdio_client(params) as canais, ClientSession(*canais) as cliente:
             await cliente.initialize()
-            self.assertEqual(len((await cliente.list_tools()).tools), 20)
+            self.assertEqual(len((await cliente.list_tools()).tools), 21)
 
             async def chamar(nome, **args):
                 resultado = await cliente.call_tool(nome, args)

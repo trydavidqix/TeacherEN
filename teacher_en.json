@@ -37,17 +37,19 @@
       "dialogues": [
         [
           "Hi there! What can I get started for you?",
-          "I'll take a small one."
+          "A small iced coffee, please.",
+          "We're out of oat milk. Would regular milk work?"
         ],
         [
           "Would you like that for here or to go?",
+          "For here, thanks.",
           "We only have large cups left."
         ]
       ],
       "listening": [
         {
           "text": "A small iced coffee to go is three dollars and fifty cents.",
-          "question": "What specific detail should you remember?",
+          "question": "How much is a small iced coffee?",
           "key": "A small iced coffee to go is three dollars and fifty cents."
         },
         {
@@ -71,7 +73,8 @@
         "Confirmar o detalhe de escuta sem ajuda e reagir ao imprevisto."
       ],
       "transfer": [
-        "Pedir um sanduíche sem queijo."
+        "Pedir um sanduíche sem queijo.",
+        "Politely request a replacement for the wrong drink."
       ],
       "levels": {
         "A1": "Order a small coffee with milk.",
@@ -80,7 +83,8 @@
         "B2": "Politely request a replacement for the wrong drink.",
         "C1": "Compare unwritten rules at Brazilian and Portuguese cafés.",
         "C2": "Defuse a tipping misunderstanding with self-deprecating humor."
-      }
+      },
+      "context": "Changing an order"
     },
     {
       "id": "viagem",
@@ -114,17 +118,19 @@
       "dialogues": [
         [
           "Where are you headed today?",
-          "Could I take a later flight?"
+          "I'm on my way to Boston.",
+          "The next flight is full. Would you like to fly out tomorrow?"
         ],
         [
           "What name is the reservation under?",
+          "It's under Taylor.",
           "I can’t find that booking."
         ]
       ],
       "listening": [
         {
           "text": "Your flight to Boston leaves from gate fifteen at eight thirty.",
-          "question": "What specific detail should you remember?",
+          "question": "When does the flight leave?",
           "key": "Your flight to Boston leaves from gate fifteen at eight thirty."
         },
         {
@@ -148,7 +154,8 @@
         "Confirmar o detalhe de escuta sem ajuda e reagir ao imprevisto."
       ],
       "transfer": [
-        "Remarcar um ônibus."
+        "Remarcar um ônibus.",
+        "Request a route that gets you to Boston tonight."
       ],
       "levels": {
         "A1": "Ask where your next flight leaves from.",
@@ -157,7 +164,8 @@
         "B2": "Request a route that gets you to Boston tonight.",
         "C1": "Make a persuasive case for overnight accommodations.",
         "C2": "Challenge contradictory rebooking advice without implying dishonesty."
-      }
+      },
+      "context": "At the gate"
     },
     {
       "id": "software",
@@ -191,17 +199,19 @@
       "dialogues": [
         [
           "What changed in the last release?",
-          "We can reproduce the bug."
+          "We updated the search index.",
+          "The model works locally. How would you narrow down the problem?"
         ],
         [
           "What does your app do?",
+          "It helps teams find old tickets.",
           "Could you explain that without technical terms?"
         ]
       ],
       "listening": [
         {
           "text": "The cache still serves old results for up to five minutes.",
-          "question": "What specific detail should you remember?",
+          "question": "How long can old results appear?",
           "key": "The cache still serves old results for up to five minutes."
         },
         {
@@ -225,7 +235,8 @@
         "Confirmar o detalhe de escuta sem ajuda e reagir ao imprevisto."
       ],
       "transfer": [
-        "Desenhar e explicar a arquitetura a um estagiário."
+        "Desenhar e explicar a arquitetura a um estagiário.",
+        "Explain why a recent update might have introduced the bug."
       ],
       "levels": {
         "A1": "Name the broken button in your app.",
@@ -234,7 +245,8 @@
         "B2": "Explain why a recent update might have introduced the bug.",
         "C1": "Present a debugging hypothesis consistent with conflicting logs.",
         "C2": "Defend rolling back despite inconclusive evidence about the root cause."
-      }
+      },
+      "context": "Code review"
     },
     {
       "id": "entrevista",
@@ -268,17 +280,19 @@
       "dialogues": [
         [
           "Tell me about a time you had to make a difficult trade-off.",
-          "I owned the rollout."
+          "I chose a cheaper database for our prototype.",
+          "What did you personally contribute, and how did you measure success?"
         ],
         [
           "Tell me about a project you shipped.",
+          "I shipped a scheduling tool.",
           "How did you know it worked?"
         ]
       ],
       "listening": [
         {
           "text": "We cut load time from four seconds to just under two.",
-          "question": "What specific detail should you remember?",
+          "question": "What was the original load time?",
           "key": "We cut load time from four seconds to just under two."
         },
         {
@@ -302,7 +316,8 @@
         "Confirmar o detalhe de escuta sem ajuda e reagir ao imprevisto."
       ],
       "transfer": [
-        "Contar um fracasso voluntário num projeto pessoal."
+        "Contar um fracasso voluntário num projeto pessoal.",
+        "Structure a STAR response around a difficult technical decision."
       ],
       "levels": {
         "A1": "Name a recent project.",
@@ -311,7 +326,8 @@
         "B2": "Structure a STAR response around a difficult technical decision.",
         "C1": "Quantify impact without overstating your role.",
         "C2": "Reframe a disappointing result as evidence of sound judgment under uncertainty."
-      }
+      },
+      "context": "Job interview"
     },
     {
       "id": "reuniao",
@@ -345,17 +361,19 @@
       "dialogues": [
         [
           "What did you finish yesterday, and what's blocking you?",
-          "I'll check in tomorrow."
+          "The export is done, but I need access to staging.",
+          "Our client needs a demo today. What can we show?"
         ],
         [
           "What did you fix yesterday?",
+          "I fixed the login form.",
           "The same bug is back."
         ]
       ],
       "listening": [
         {
           "text": "Let's move the demo to Thursday at noon Eastern time.",
-          "question": "What specific detail should you remember?",
+          "question": "When is the demo now?",
           "key": "Let's move the demo to Thursday at noon Eastern time."
         },
         {
@@ -379,7 +397,8 @@
         "Confirmar o detalhe de escuta sem ajuda e reagir ao imprevisto."
       ],
       "transfer": [
-        "Resumir decisões por e-mail."
+        "Resumir decisões por e-mail.",
+        "Give a concise standup update identifying an external dependency."
       ],
       "levels": {
         "A1": "Say what you finished yesterday.",
@@ -388,7 +407,8 @@
         "B2": "Give a concise standup update identifying an external dependency.",
         "C1": "Challenge an unrealistic deadline without derailing the meeting.",
         "C2": "Signal that a blocker warrants escalation without undermining its owner."
-      }
+      },
+      "context": "Standup"
     },
     {
       "id": "patrocinio",
@@ -422,17 +442,19 @@
       "dialogues": [
         [
           "What would you charge for a sponsored video?",
-          "Paid usage costs extra."
+          "My base rate is five hundred dollars.",
+          "Can we also use the clip in paid ads for six months?"
         ],
         [
           "What would you include in a sponsored video?",
+          "One video and a short teaser.",
           "Could we also run it as a paid ad?"
         ]
       ],
       "listening": [
         {
           "text": "Our offer includes one video and two revisions, with no exclusivity.",
-          "question": "What specific detail should you remember?",
+          "question": "Does the offer include exclusivity?",
           "key": "Our offer includes one video and two revisions, with no exclusivity."
         },
         {
@@ -456,7 +478,8 @@
         "Confirmar o detalhe de escuta sem ajuda e reagir ao imprevisto."
       ],
       "transfer": [
-        "Negociar exclusividade de uma live."
+        "Negociar exclusividade de uma live.",
+        "Explain its appeal to Brazilians abroad."
       ],
       "levels": {
         "A1": "Introduce yourself to a brand representative.",
@@ -465,7 +488,8 @@
         "B2": "Explain its appeal to Brazilians abroad.",
         "C1": "Justify a higher fee for extended paid ad rights.",
         "C2": "Counter a request for perpetual usage while preserving the brand's enthusiasm."
-      }
+      },
+      "context": "Brand call"
     },
     {
       "id": "review",
@@ -499,17 +523,19 @@
       "dialogues": [
         [
           "Who would you recommend these headphones to?",
-          "It feels a little tight."
+          "I'd recommend them for remote work.",
+          "The cheaper pair has better battery life. Why pay more?"
         ],
         [
           "Who would you recommend this headset to?",
+          "They're light enough for long calls.",
           "What if I wear glasses?"
         ]
       ],
       "listening": [
         {
           "text": "The mic sounds clear indoors but picks up wind outside.",
-          "question": "What specific detail should you remember?",
+          "question": "Where does the mic pick up wind?",
           "key": "The mic sounds clear indoors but picks up wind outside."
         },
         {
@@ -533,7 +559,8 @@
         "Confirmar o detalhe de escuta sem ajuda e reagir ao imprevisto."
       ],
       "transfer": [
-        "Comparar câmeras em ambientes escuros."
+        "Comparar câmeras em ambientes escuros.",
+        "Explain whether battery life justifies the premium."
       ],
       "levels": {
         "A1": "Say which headset color you prefer.",
@@ -542,7 +569,8 @@
         "B2": "Explain whether battery life justifies the premium.",
         "C1": "Qualify your recommendation for gamers with glasses.",
         "C2": "Reconcile favorable listening impressions with measurements showing uneven frequency response."
-      }
+      },
+      "context": "Hands-on review"
     },
     {
       "id": "vlog",
@@ -576,17 +604,19 @@
       "dialogues": [
         [
           "What's the first thing you want your viewers to see?",
-          "We're taking the train."
+          "The old market just before sunrise.",
+          "The market is closed. How will you introduce your backup plan?"
         ],
         [
           "What surprised you most today?",
+          "I'd start at the river.",
           "Can you tell that story in ten seconds?"
         ]
       ],
       "listening": [
         {
           "text": "We're heading downtown before the rain starts this afternoon.",
-          "question": "What specific detail should you remember?",
+          "question": "When is the rain expected?",
           "key": "We're heading downtown before the rain starts this afternoon."
         },
         {
@@ -610,7 +640,8 @@
         "Confirmar o detalhe de escuta sem ajuda e reagir ao imprevisto."
       ],
       "transfer": [
-        "Abrir um vlog de academia."
+        "Abrir um vlog de academia.",
+        "Build anticipation for a hidden beach in your opening."
       ],
       "levels": {
         "A1": "Say where you are today.",
@@ -619,7 +650,8 @@
         "B2": "Build anticipation for a hidden beach in your opening.",
         "C1": "Reflect on a trip that challenged your assumptions.",
         "C2": "Use dry humor about a disappointing trip without belittling local residents."
-      }
+      },
+      "context": "Travel diary"
     },
     {
       "id": "cs2",
@@ -653,17 +685,19 @@
       "dialogues": [
         [
           "Can everyone hear me in voice chat?",
-          "Let's keep it short."
+          "You're a little quiet.",
+          "You're cutting out. Can you say that again?"
         ],
         [
           "What should we do next round?",
+          "I can hear everyone clearly.",
           "Sorry, I missed that call."
         ]
       ],
       "listening": [
         {
           "text": "Let's take a short break and meet back in the lobby in two minutes.",
-          "question": "What specific detail should you remember?",
+          "question": "How long is the break?",
           "key": "Let's take a short break and meet back in the lobby in two minutes."
         },
         {
@@ -687,7 +721,8 @@
         "Confirmar o detalhe de escuta sem ajuda e reagir ao imprevisto."
       ],
       "transfer": [
-        "Combinar uma partida com outro grupo."
+        "Combinar uma partida com outro grupo.",
+        "Suggest a fair way to choose the map."
       ],
       "levels": {
         "A1": "Greet your teammates in the lobby.",
@@ -696,7 +731,8 @@
         "B2": "Suggest a fair way to choose the map.",
         "C1": "Redirect a tense conversation toward shared expectations.",
         "C2": "Defuse sarcasm without sounding condescending or taking sides."
-      }
+      },
+      "context": "Lobby chat"
     },
     {
       "id": "fortnite",
@@ -730,17 +766,19 @@
       "dialogues": [
         [
           "Where should we meet up?",
-          "I'll mark the bridge."
+          "By the bridge near the river.",
+          "I can't see your marker. Could you pick another spot?"
         ],
         [
           "Where should we meet up?",
+          "Let's use the blue marker.",
           "I can’t get there in time."
         ]
       ],
       "listening": [
         {
           "text": "Let's meet by the blue bridge across the river.",
-          "question": "What specific detail should you remember?",
+          "question": "What color is the bridge?",
           "key": "Let's meet by the blue bridge across the river."
         },
         {
@@ -764,7 +802,8 @@
         "Confirmar o detalhe de escuta sem ajuda e reagir ao imprevisto."
       ],
       "transfer": [
-        "Explicar o caminho até uma estação."
+        "Explicar o caminho até uma estação.",
+        "Distinguish two nearby meeting points."
       ],
       "levels": {
         "A1": "Ask someone to mark the map.",
@@ -773,7 +812,8 @@
         "B2": "Distinguish two nearby meeting points.",
         "C1": "Propose a marking system for players without voice chat.",
         "C2": "Resolve conflicting interpretations of a marker using precise spatial language."
-      }
+      },
+      "context": "Finding the team"
     },
     {
       "id": "gta",
@@ -807,17 +847,19 @@
       "dialogues": [
         [
           "Where are you headed?",
-          "I'll take the next left."
+          "I'm heading to the pier.",
+          "The main road is closed."
         ],
         [
           "Can you drop me off downtown?",
+          "Sure, which block?",
           "I only have ten bucks."
         ]
       ],
       "listening": [
         {
           "text": "The ride to the pier costs twelve dollars.",
-          "question": "What specific detail should you remember?",
+          "question": "How much is the ride?",
           "key": "The ride to the pier costs twelve dollars."
         },
         {
@@ -841,7 +883,8 @@
         "Confirmar o detalhe de escuta sem ajuda e reagir ao imprevisto."
       ],
       "transfer": [
-        "Orientar um visitante a pé."
+        "Orientar um visitante a pé.",
+        "Improvise a friendly explanation for a detour."
       ],
       "levels": {
         "A1": "Ask your taxi passenger for a destination.",
@@ -850,7 +893,8 @@
         "B2": "Improvise a friendly explanation for a detour.",
         "C1": "Resolve a fare dispute while staying in character.",
         "C2": "Respond deadpan to an absurd request without breaking character."
-      }
+      },
+      "context": "A virtual taxi ride"
     },
     {
       "id": "academia",
@@ -884,17 +928,19 @@
       "dialogues": [
         [
           "Are you using this bench?",
-          "I've got one more set."
+          "I have one set left.",
+          "Someone else is waiting too."
         ],
         [
           "How many sets do you have left?",
+          "Just two. Want to work in?",
           "The gym closes in ten minutes."
         ]
       ],
       "listening": [
         {
           "text": "I have two sets left before my break.",
-          "question": "What specific detail should you remember?",
+          "question": "How many sets are left?",
           "key": "I have two sets left before my break."
         },
         {
@@ -918,7 +964,8 @@
         "Confirmar o detalhe de escuta sem ajuda e reagir ao imprevisto."
       ],
       "transfer": [
-        "Revezar uma sala de reunião."
+        "Revezar uma sala de reunião.",
+        "Explain how you fit workouts around releases."
       ],
       "levels": {
         "A1": "Tell a friend when you work out.",
@@ -927,7 +974,8 @@
         "B2": "Explain how you fit workouts around releases.",
         "C1": "Discuss tracking every workout versus training intuitively.",
         "C2": "Respond tactfully to unsolicited advice from a well-meaning regular."
-      }
+      },
+      "context": "At the gym"
     },
     {
       "id": "apresentacao",
@@ -961,17 +1009,19 @@
       "dialogues": [
         [
           "What problem does this app solve?",
-          "Here's the main feature."
+          "It lets you edit captions on your phone.",
+          "Your screen froze."
         ],
         [
           "Can you show me the dashboard?",
+          "Sure. Your videos are right here.",
           "We have just thirty seconds left."
         ]
       ],
       "listening": [
         {
           "text": "The free plan includes five exports per month.",
-          "question": "What specific detail should you remember?",
+          "question": "How many exports are free?",
           "key": "The free plan includes five exports per month."
         },
         {
@@ -995,7 +1045,8 @@
         "Confirmar o detalhe de escuta sem ajuda e reagir ao imprevisto."
       ],
       "transfer": [
-        "Apresentar o projeto a investidores."
+        "Apresentar o projeto a investidores.",
+        "Demonstrate how the app solves a creator's problem."
       ],
       "levels": {
         "A1": "Say what your app does.",
@@ -1004,7 +1055,8 @@
         "B2": "Demonstrate how the app solves a creator's problem.",
         "C1": "Address a skeptic's concerns about the learning curve.",
         "C2": "Recover from a failed demo without misrepresenting reliability."
-      }
+      },
+      "context": "Product demo"
     },
     {
       "id": "negociacao",
@@ -1038,17 +1090,19 @@
       "dialogues": [
         [
           "What's your hourly rate?",
-          "Can we split the payment?"
+          "I charge sixty dollars an hour.",
+          "We pay in euros."
         ],
         [
           "When can we expect delivery?",
+          "Next Tuesday, if we agree today.",
           "Our budget just changed."
         ]
       ],
       "listening": [
         {
           "text": "The second payment is due in June.",
-          "question": "What specific detail should you remember?",
+          "question": "When is the second payment due?",
           "key": "The second payment is due in June."
         },
         {
@@ -1072,7 +1126,8 @@
         "Confirmar o detalhe de escuta sem ajuda e reagir ao imprevisto."
       ],
       "transfer": [
-        "Renegociar prazo de um tutorial."
+        "Renegociar prazo de um tutorial.",
+        "Request a clear limit on revisions."
       ],
       "levels": {
         "A1": "State your hourly rate in dollars.",
@@ -1081,7 +1136,8 @@
         "B2": "Request a clear limit on revisions.",
         "C1": "Negotiate milestones that account for currency fluctuations.",
         "C2": "Draft compromise wording for ambiguous exclusivity without conceding unrelated rights."
-      }
+      },
+      "context": "Scope and pricing"
     },
     {
       "id": "atendimento",
@@ -1115,17 +1171,19 @@
       "dialogues": [
         [
           "How can I sign back in?",
-          "Thanks for your patience."
+          "I'll send you a new link.",
+          "The reset link expired."
         ],
         [
           "Where can I find my receipt?",
+          "You'll find it under Billing.",
           "I never got your email."
         ]
       ],
       "listening": [
         {
           "text": "Your new link expires in twenty minutes.",
-          "question": "What specific detail should you remember?",
+          "question": "How long is the link valid?",
           "key": "Your new link expires in twenty minutes."
         },
         {
@@ -1149,7 +1207,8 @@
         "Confirmar o detalhe de escuta sem ajuda e reagir ao imprevisto."
       ],
       "transfer": [
-        "Responder publicamente a uma avaliação."
+        "Responder publicamente a uma avaliação.",
+        "Respond empathetically after several unresolved tickets."
       ],
       "levels": {
         "A1": "Write a greeting for a support email.",
@@ -1158,7 +1217,8 @@
         "B2": "Respond empathetically after several unresolved tickets.",
         "C1": "Explain a refund denial without hiding behind policy.",
         "C2": "Acknowledge service failure without speculating about legal consequences."
-      }
+      },
+      "context": "Customer care"
     },
     {
       "id": "streaming",
@@ -1192,17 +1252,19 @@
       "dialogues": [
         [
           "Can you see my screen?",
-          "Can you hear me now?"
+          "Yes, the picture is clear.",
+          "The chat is moving too fast."
         ],
         [
           "How does the audio sound?",
+          "It's a little quiet.",
           "Two viewers are arguing."
         ]
       ],
       "listening": [
         {
           "text": "We'll take questions after the next round.",
-          "question": "What specific detail should you remember?",
+          "question": "When will the host take questions?",
           "key": "We'll take questions after the next round."
         },
         {
@@ -1226,7 +1288,8 @@
         "Confirmar o detalhe de escuta sem ajuda e reagir ao imprevisto."
       ],
       "transfer": [
-        "Apresentar uma sessão de perguntas presencial."
+        "Apresentar uma sessão de perguntas presencial.",
+        "Warn a regular about jokes without embarrassing them."
       ],
       "levels": {
         "A1": "Welcome new viewers to your stream.",
@@ -1235,7 +1298,8 @@
         "B2": "Warn a regular about jokes without embarrassing them.",
         "C1": "Address accusations of inconsistent moderation on air.",
         "C2": "Distinguish pointed criticism from personal harassment in real time."
-      }
+      },
+      "context": "Live on air"
     },
     {
       "id": "networking",
@@ -1269,17 +1333,19 @@
       "dialogues": [
         [
           "What brings you here?",
-          "Let's grab a coffee."
+          "I'm looking for other app developers.",
+          "I need to catch a train."
         ],
         [
           "How did you get into coding?",
+          "I built a small site for a friend.",
           "I just moved here."
         ]
       ],
       "listening": [
         {
           "text": "The next meetup is on Friday at six.",
-          "question": "What specific detail should you remember?",
+          "question": "What time is the meetup?",
           "key": "The next meetup is on Friday at six."
         },
         {
@@ -1303,7 +1369,8 @@
         "Confirmar o detalhe de escuta sem ajuda e reagir ao imprevisto."
       ],
       "transfer": [
-        "Convidar um colega da academia."
+        "Convidar um colega da academia.",
+        "Follow up casually after a memorable chat."
       ],
       "levels": {
         "A1": "Introduce yourself at a meetup.",
@@ -1312,7 +1379,8 @@
         "B2": "Follow up casually after a memorable chat.",
         "C1": "Decline an invitation while showing genuine interest.",
         "C2": "Acknowledge an insensitive remark while leaving room for reconnection."
-      }
+      },
+      "context": "Meetup"
     },
     {
       "id": "inteligencia_artificial",
@@ -1346,17 +1414,19 @@
       "dialogues": [
         [
           "How do you check the output?",
-          "Let's look into that."
+          "I compare it with the original report.",
+          "The source doesn't exist."
         ],
         [
           "What could go wrong with this model?",
+          "It could quote outdated figures.",
           "The data may be outdated."
         ]
       ],
       "listening": [
         {
           "text": "We checked the draft against two sources.",
-          "question": "What specific detail should you remember?",
+          "question": "How many sources were used?",
           "key": "We checked the draft against two sources."
         },
         {
@@ -1380,7 +1450,8 @@
         "Confirmar o detalhe de escuta sem ajuda e reagir ao imprevisto."
       ],
       "transfer": [
-        "Explicar um erro de tradução automática."
+        "Explicar um erro de tradução automática.",
+        "Describe verifying a generated claim before a video."
       ],
       "levels": {
         "A1": "Name a task you use AI for.",
@@ -1389,7 +1460,8 @@
         "B2": "Describe verifying a generated claim before a video.",
         "C1": "Explain how bias can affect hiring recommendations.",
         "C2": "Defend proportionate disclosure across different creative contexts."
-      }
+      },
+      "context": "AI for creators"
     },
     {
       "id": "criacao_de_conteudo",
@@ -1423,17 +1495,19 @@
       "dialogues": [
         [
           "What's in the box?",
-          "Plug it in first."
+          "A camera and a stand.",
+          "The cable is missing."
         ],
         [
           "How do I charge it?",
+          "Use the cable in the side pocket.",
           "There are no instructions."
         ]
       ],
       "listening": [
         {
           "text": "Hold the button for three seconds.",
-          "question": "What specific detail should you remember?",
+          "question": "How long should you hold the button?",
           "key": "Hold the button for three seconds."
         },
         {
@@ -1457,7 +1531,8 @@
         "Confirmar o detalhe de escuta sem ajuda e reagir ao imprevisto."
       ],
       "transfer": [
-        "Narrar o primeiro login em um app."
+        "Narrar o primeiro login em um app.",
+        "Demonstrate how to avoid a common setup mistake."
       ],
       "levels": {
         "A1": "Name three items in the box.",
@@ -1466,7 +1541,8 @@
         "B2": "Demonstrate how to avoid a common setup mistake.",
         "C1": "Integrate a sponsorship disclosure into the opening.",
         "C2": "Turn an unexpected setup failure into a tutorial without overstating its prevalence."
-      }
+      },
+      "context": "First impressions"
     },
     {
       "id": "trabalho_remoto",
@@ -1500,17 +1576,19 @@
       "dialogues": [
         [
           "When are you online?",
-          "Can you take over tomorrow?"
+          "I'm usually online until six Lisbon time.",
+          "Our time zones changed."
         ],
         [
           "What's left for the next shift?",
+          "The build needs a final review.",
           "I'm offline tomorrow."
         ]
       ],
       "listening": [
         {
           "text": "The build is ready for review at nine Pacific.",
-          "question": "What specific detail should you remember?",
+          "question": "Which time zone did the speaker mention?",
           "key": "The build is ready for review at nine Pacific."
         },
         {
@@ -1534,7 +1612,8 @@
         "Confirmar o detalhe de escuta sem ajuda e reagir ao imprevisto."
       ],
       "transfer": [
-        "Deixar instruções para a equipe de uma live."
+        "Deixar instruções para a equipe de uma live.",
+        "Write a handoff for unfinished work."
       ],
       "levels": {
         "A1": "Tell a coworker the time in Lisbon.",
@@ -1543,7 +1622,8 @@
         "B2": "Write a handoff for unfinished work.",
         "C1": "Explain how daylight saving schedules affect a recurring call.",
         "C2": "Convey urgency without implying an expectation of after-hours availability."
-      }
+      },
+      "context": "Across time zones"
     }
   ],
   "profile": {
@@ -1572,5 +1652,13 @@
     "free conversation",
     "weekly review",
     "monthly assessment"
-  ]
+  ],
+  "placement": {
+    "A1": "Beginner · uma necessidade concreta com apoio visual",
+    "A2": "Elementary · resolver uma troca rotineira",
+    "B1": "Intermediate · narrar um imprevisto e explicar a solução",
+    "B2": "Upper Intermediate · defender uma escolha com vantagens e perdas",
+    "C1": "Advanced · ajustar o registro diante de objeções",
+    "C2": "Proficiency · expressar nuance e intenção implícita com precisão"
+  }
 }

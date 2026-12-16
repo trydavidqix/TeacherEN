@@ -81,7 +81,7 @@ if __name__ == "__main__":
         from fontes.pronunciation import forced_align
 
         print("Preparando wav2vec2 para CPU. Download adicional de cerca de 360 MiB.")
-        if not forced_align._ensure_model():
+        if not forced_align._ensure_model(baixar=True):
             sys.exit(
                 "Falha ao carregar wav2vec2. A instalação padrão continua disponível."
             )

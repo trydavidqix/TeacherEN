@@ -225,6 +225,28 @@ def desempenho(
         raise ValueError("Habilidade ou contagem inválida.")
     with banco() as db:
         aberta(db, aula)
+        if habilidade == "fluência":
+            from pronuncia import ritmo
+
+            grupo = db.execute(
+                "SELECT referencia FROM amostras WHERE aula=? AND captura=?",
+                (aula, captura),
+            ).fetchone()
+            if (
+                not grupo
+                or ":" in grupo[0]
+                or "palavras_por_minuto_estimadas"
+                not in ritmo(
+                    [
+                        json.loads(r[0])
+                        for r in db.execute(
+                            "SELECT metricas FROM amostras WHERE aula=? AND referencia=?",
+                            (aula, grupo[0]),
+                        )
+                    ]
+                )
+            ):
+                raise ValueError("Fluência sem amostra espontânea suficiente.")
         if habilidade == "pronúncia":
             dado = db.execute(
                 "SELECT metricas FROM amostras WHERE aula=? AND captura=?",
@@ -261,21 +283,23 @@ def _progressao(db, nivel):
     # A promoção continua exigindo avaliação humana/pedagógica do contexto e da autonomia.
     registros = linhas(
         db,
-        MEDIDAS
-        + """
-        SELECT a.cenario, m.habilidade, m.evidencia, m.acertos,m.total FROM medidas m
-        JOIN aulas a ON a.id=m.aula WHERE a.nivel=? AND a.fim IS NOT NULL
-        ORDER BY m.instante DESC LIMIT 20""",
+        """SELECT DISTINCT a.cenario, c.habilidade FROM competencias c
+        JOIN desempenho d USING(aula,habilidade,evento) JOIN aulas a ON a.id=c.aula
+        WHERE c.independente AND d.acertos=d.total AND c.nivel=? AND a.fim IS NOT NULL""",
         nivel,
     )
-    contextos = sorted(
-        {x["cenario"] for x in registros if x["total"] and x["acertos"] == x["total"]}
-    )
+    contextos = sorted({x["cenario"] for x in registros})
+    elegiveis = [
+        h
+        for h in METODOS
+        if len({r["cenario"] for r in registros if r["habilidade"] == h}) >= 2
+    ]
     seguinte = NIVEIS[NIVEIS.index(nivel) + 1] if nivel in NIVEIS[:-1] else None
     return {
         "nivel_de_trabalho": nivel,
         "contextos_com_acerto_integral": contextos,
-        "sondar_nivel": seguinte if len(contextos) >= 2 else None,
+        "sondar_nivel": seguinte if elegiveis else None,
+        "habilidades_para_sondar": elegiveis,
         "criterio": "Verificar autonomia em dois cenários. Um acerto com ajuda não demonstra domínio.",
     }
 
@@ -384,6 +408,12 @@ def progresso() -> dict[str, Any]:
                 "SELECT sum(segundos) FROM atividade"
             ).fetchone()[0],
             "planos": _planos(db),
+            "pendentes_correcao": linhas(
+                db,
+                """SELECT e.* FROM erros e
+                WHERE COALESCE((SELECT resultado FROM retornos WHERE erro=e.id ORDER BY rowid DESC LIMIT 1),'rever')!='independente'
+                ORDER BY e.id DESC LIMIT 8""",
+            ),
             "retornos": linhas(
                 db, "SELECT * FROM retornos ORDER BY rowid DESC LIMIT 5"
             ),
@@ -475,6 +505,26 @@ def iniciar(
             if nivel_foco:
                 plano = roteiro(atual["cenario"], 1, minutos, rodada, nivel_foco)
             plano.update(estrategia, modo=modo, planos=_planos(db))
+            if anterior:
+                # Troque parte do tempo de aquecimento pelo foco prioritário, sem mudar a duração.
+                destino = {
+                    "compreensão oral": 4,
+                    "expressão oral": 3,
+                    "pronúncia": 4,
+                    "gramática": 1,
+                    "vocabulário": 2,
+                    "fluência": 3,
+                    "leitura": 5,
+                    "escrita": 5,
+                }[estrategia["foco"]]
+                if estrategia["evidencias"]:
+                    seg = plano["segundos_por_etapa"]
+                    extra = min(seg[0] // 3, 60)
+                    seg[0] -= extra
+                    seg[destino] += extra
+                    plano["etapas"] = [
+                        (nome, s / 60) for (nome, _), s in zip(plano["etapas"], seg)
+                    ]
             if modo == "mensal":
                 plano.update(
                     balanco=_semana(db, 30),
@@ -550,6 +600,14 @@ def marcar_etapa(
         row = db.execute("SELECT estado FROM sessoes WHERE aula=?", (aula,)).fetchone()
         if row:
             estado = json.loads(row[0])
+            if pausada and (timer := estado.pop("relogio", None)):
+                _salvar(
+                    db,
+                    aula,
+                    "relogio",
+                    timer["evento"],
+                    {"registrado": False, "segundos": None},
+                )
             if turno is not None and turno < estado.get("turno", 0):
                 raise ValueError("Turno antigo.")
             campos = dict(
@@ -841,3 +899,48 @@ def retorno(
             (erro, aula, evento, tentativa, transferencia, resultado),
         )
         return {"registrado": bool(cur.rowcount)}
+
+
+def cronometro(
+    aula: int, acao: Literal["iniciar", "concluir", "descartar"], evento: Texto
+) -> dict[str, Any]:
+    """Cronometre um exercício com o mesmo evento em iniciar e concluir. Descarte pausas ou inatividade."""
+    with banco() as db:
+        aberta(db, aula)
+        anterior = _anterior(db, aula, "relogio", evento)
+        if anterior:
+            return anterior
+        estado = json.loads(
+            db.execute("SELECT estado FROM sessoes WHERE aula=?", (aula,)).fetchone()[0]
+        )
+        inicio = estado.get("relogio")
+        if acao == "iniciar":
+            if inicio and inicio["evento"] != evento:
+                raise ValueError("Já há exercício cronometrado.")
+            estado["relogio"] = inicio or {"evento": evento, "inicio": iso(agora())}
+            resposta = estado["relogio"]
+        else:
+            if not inicio or inicio["evento"] != evento:
+                raise ValueError("Exercício não iniciado.")
+            estado.pop("relogio")
+            fim = agora()
+            tempo = int(
+                (fim - datetime.fromisoformat(inicio["inicio"])).total_seconds()
+            )
+            valido = acao == "concluir" and 0 < tempo <= 300
+            if valido:
+                db.execute(
+                    "INSERT INTO atividade VALUES(?,?,?,?)",
+                    (aula, evento, iso(fim), tempo),
+                )
+            resposta = _salvar(
+                db,
+                aula,
+                "relogio",
+                evento,
+                {"registrado": valido, "segundos": tempo if valido else None},
+            )
+        db.execute(
+            "UPDATE sessoes SET estado=? WHERE aula=?", (json.dumps(estado), aula)
+        )
+        return resposta

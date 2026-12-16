@@ -27,9 +27,22 @@ def arquivos(id, baixar):
 
 @lru_cache(maxsize=2)
 def modelo(idioma):
-    from piper_tts import PiperVoice
+    import json
+    from pathlib import Path
+    from piper_tts import PiperVoice, PiperConfig
+    import onnxruntime as rt
 
-    return PiperVoice.load(*arquivos(idioma, False))
+    rede, descricao = arquivos(idioma, False)
+    op = rt.SessionOptions()
+    op.intra_op_num_threads = 2
+    op.inter_op_num_threads = 1
+    op.enable_cpu_mem_arena = False
+    return PiperVoice(
+        config=PiperConfig.from_dict(
+            json.loads(Path(descricao).read_text(encoding="utf-8"))
+        ),
+        session=rt.InferenceSession(rede, op, providers=["CPUExecutionProvider"]),
+    )
 
 
 def sintetizar(texto, idioma, devagar=False):

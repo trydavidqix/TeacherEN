@@ -67,6 +67,7 @@ def integridade():
         "fonetica.py",
         "dashboard.py",
         "Dashboard.cmd",
+        "Parar-voz.cmd",
         "recuperar.py",
         "Atualizar.cmd",
         "Praticar.cmd",
@@ -158,6 +159,7 @@ def mcp():
             "preferencias",
             "conversar",
             "autorizar_voz",
+            "cronometro",
         }
         <= nomes,
         "ferramentas ausentes",
@@ -299,7 +301,7 @@ def acustica():
 
 
 def palavras():
-    import torch, torchaudio
+    import torch
 
     peso = (
         Path(torch.hub.get_dir())
@@ -378,6 +380,15 @@ def principal(online=False):
     verificar("uv", lambda: executar(uv() or "uv", "--version"), True)
     verificar("Dependências", dependencias)
     verificar("Arquivos", integridade)
+    if (RAIZ / ".git").exists():
+        verificar(
+            "Integridade Git",
+            lambda: (
+                executar("git", "diff", "--exit-code", "HEAD", "--", ".")
+                or "arquivos rastreados iguais ao commit"
+            ),
+            True,
+        )
     verificar("teacher_en", especialista)
     verificar("Codex", codex, True)
     verificar(

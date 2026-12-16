@@ -196,6 +196,46 @@ class Historico(unittest.TestCase):
             with self.assertRaises(ValueError):
                 m.desempenho(n, "pronúncia", "abc", 1, 1, "texto", "c")
 
+    def test_cronometro(self):
+        n = m.iniciar()["aula"]
+        t = m.agora()
+        with patch.object(m, "agora", return_value=t):
+            m.cronometro(n, "iniciar", "a")
+        with patch.object(m, "agora", return_value=t + timedelta(seconds=30)):
+            for _ in range(2):
+                self.assertEqual(m.cronometro(n, "concluir", "a")["segundos"], 30)
+        m.cronometro(n, "iniciar", "b")
+        m.marcar_etapa(n, 3, "Pausado", pausada=True)
+        self.assertFalse(m.cronometro(n, "concluir", "b")["registrado"])
+        m.cronometro(n, "iniciar", "c")
+        with patch.object(m, "agora", return_value=t + timedelta(hours=1)):
+            self.assertFalse(m.cronometro(n, "concluir", "c")["registrado"])
+        self.assertEqual(dashboard.dados()["segundos"], 30)
+
+    def test_adaptacao(self):
+        n = m.iniciar()["aula"]
+        m.desempenho(n, "escrita", "email", 0, 1, "faltou condição")
+        m.encerrar(n, "E-mail", "Checar condição", "A1")
+        plano = m.iniciar()
+        self.assertEqual(plano["foco"], "escrita")
+        self.assertEqual(sum(plano["segundos_por_etapa"]), 1800)
+        self.assertGreater(plano["segundos_por_etapa"][5], 180)
+
+    def test_fluencia_nao_inferida(self):
+        n = m.iniciar()["aula"]
+        with self.assertRaises(ValueError):
+            m.desempenho(n, "fluência", "frase", 1, 1, "Whisper sem áudio")
+        with patch.dict(
+            voz.CAPTURAS,
+            {"nova": ("conversa", {"palavras": 20, "duracao_s": 13, "fala_s": 11})},
+        ):
+            servidor.guardar_analise(n, "nova")
+            self.assertTrue(
+                m.desempenho(
+                    n, "fluência", "frase", 1, 1, "manteve o turno", captura="nova"
+                )["registrado"]
+            )
+
     def test_painel(self):
         m.preferencias(voz="Guy", velocidade=10, meta_minutos=120)
         n = m.iniciar()["aula"]
@@ -299,3 +339,69 @@ class Voz(unittest.TestCase):
             self.assertIn("20", diagnostico.integridade())
             self.assertIn("TOML", diagnostico.especialista())
         self.assertEqual(len(curso.METODOS), 8)
+
+    def test_parar_por_sinal(self):
+        with (
+            tempfile.TemporaryDirectory() as pasta,
+            patch.object(voz, "SINAL", Path(pasta) / "sinal"),
+        ):
+            sessao = servidor.autorizar_voz(True)["sessao"]
+            with voz.exclusivo():
+                voz.SINAL.write_text("parar")
+                self.assertTrue(voz.PARAR.wait(2))
+            with self.assertRaises(ValueError):
+                servidor.checar(sessao)
+        voz.PARAR.clear()
+
+    def test_continua_sem_eco(self):
+        with (
+            patch.object(voz, "ULTIMA_SAIDA", voz.time.monotonic()),
+            patch.object(voz, "ULTIMA_FRASE", "What time is it?"),
+        ):
+            self.assertTrue(voz.possivel_eco("what time is it"))
+            self.assertFalse(voz.possivel_eco("It is ten."))
+        sessao = servidor.autorizar_voz(True)["sessao"]
+        with (
+            patch.object(servidor, "falar", return_value={"motor": "interrompido"}),
+            patch.object(servidor, "ouvir") as ouvir,
+        ):
+            servidor.conversar("Hello", "1", sessao)
+            ouvir.assert_not_called()
+        servidor.interromper()
+
+    def test_referencias(self):
+        refs = fonetica.biblioteca()["referencias"]
+        for c in curso.perfil().values():
+            for r in c["pronunciation"]:
+                self.assertIn(fonetica.chave(r["text"]), refs)
+            for dialogo in c["dialogues"]:
+                self.assertGreaterEqual(len(dialogo), 3)
+
+    def test_retomar_dispositivo(self):
+        sd = Mock()
+        sd.PortAudioError = OSError
+        sd.query_devices.return_value = {"default_samplerate": 48000}
+        with (
+            patch.dict("sys.modules", {"sounddevice": sd, "winsound": Mock()}),
+            patch.object(voz, "modelo"),
+            patch.object(
+                captura, "gravar", side_effect=[OSError(), np.zeros(1)]
+            ) as gravar,
+        ):
+            self.assertFalse(voz.ouvir()["texto"])
+            self.assertEqual(gravar.call_count, 2)
+
+    def test_comando_com_voz_local(self):
+        with (
+            patch.object(
+                servidor.memoria,
+                "preferencias",
+                return_value={"motor": "local", "voz": "Guy", "velocidade": 10},
+            ),
+            patch("voz_local.sintetizar", return_value=b"wav") as synth,
+            patch.object(voz, "reproduzir"),
+            patch.object(voz, "sintetizar") as externo,
+        ):
+            self.assertEqual(servidor.falar("Hi there")["motor"], "Piper")
+            synth.assert_called_once_with("Hi there", "en", 10)
+            externo.assert_not_called()

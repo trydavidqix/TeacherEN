@@ -12,6 +12,7 @@ FUNCOES = {
     for f in (
         memoria.progresso,
         memoria.planejar,
+        memoria.cronometro,
         memoria.parecer,
         memoria.preferencias,
         memoria.retorno,

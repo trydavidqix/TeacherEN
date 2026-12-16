@@ -72,7 +72,7 @@ def is_available() -> bool:
     return True
 
 
-def _ensure_model() -> bool:
+def _ensure_model(baixar=False) -> bool:
     """Lazy-load wav2vec2. Returns False if unavailable."""
     global _BUNDLE, _MODEL, _LABELS, _BLANK_IDX
     if _MODEL is not None:
@@ -83,6 +83,11 @@ def _ensure_model() -> bool:
         import torch
         import torchaudio
 
+        torch.set_num_threads(min(4,torch.get_num_threads()))
+        if not baixar:
+            from pathlib import Path
+            if not (Path(torch.hub.get_dir()) / "checkpoints" / "wav2vec2_fairseq_base_ls960_asr_ls960.pth").is_file():
+                return False
         _BUNDLE = torchaudio.pipelines.WAV2VEC2_ASR_BASE_960H
         model = _BUNDLE.get_model()
         # Dynamic int8 quantization on Linear layers. Runtime memory drops from

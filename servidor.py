@@ -18,6 +18,7 @@ mcp = FastMCP("TeacherEN", log_level="WARNING")
 for funcao in (
     memoria.progresso,
     memoria.planejar,
+    memoria.cronometro,
     pronuncia.sons,
     memoria.parecer,
     memoria.preferencias,
@@ -48,13 +49,15 @@ def em_thread(funcao):
 
 _sessao = None
 _limite = 0
+_parada = None
 
 
 def autorizar_voz(autorizada: bool) -> dict[str, object]:
     """Somente após pedido explícito nesta conversa. A permissão não sobrevive ao processo ou a 15 min de inatividade."""
-    global _sessao, _limite
+    global _sessao, _limite, _parada
     if not autorizada:
         return interromper()
+    _parada = voz.versao_parada()
     _sessao = secrets.token_urlsafe(24)
     _limite = time.monotonic() + 900
     return {"sessao": _sessao}
@@ -71,6 +74,7 @@ def checar(sessao):
     global _limite
     if (
         not _sessao
+        or _parada != voz.versao_parada()
         or time.monotonic() >= _limite
         or not secrets.compare_digest(_sessao, sessao or "")
     ):
@@ -103,7 +107,6 @@ def ouvir(
 
 def falar(
     texto: str,
-    voz_escolhida: voz.Voz | None = None,
     devagar: bool = False,
     online: bool = True,
     evento: str | None = None,
@@ -116,7 +119,7 @@ def falar(
     prefs = memoria.preferencias()
     return validate_call(audio.falar)(
         texto,
-        voz or voz_escolhida or prefs.get("voz", "Jenny"),
+        voz or prefs.get("voz", "Jenny"),
         devagar,
         online,
         evento,

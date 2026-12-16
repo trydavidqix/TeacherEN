@@ -44,6 +44,33 @@ CAPTURAS = OrderedDict()
 ULTIMOS = OrderedDict()
 
 ULTIMA_SAIDA = 0
+ULTIMA_FRASE = ""
+SINAL = Path(__file__).parent / ".bootstrap" / "parar"
+
+
+def versao_parada():
+    try:
+        return SINAL.stat().st_mtime_ns
+    except FileNotFoundError:
+        return None
+
+
+def observar(fim, anterior):
+    while not fim.wait(0.08):
+        if versao_parada() != anterior:
+            interromper()
+            return
+
+
+def possivel_eco(texto):
+    normal = lambda t: re.findall(r"\w+", t.casefold())
+    return (
+        time.monotonic() - ULTIMA_SAIDA < 90
+        and len(normal(texto)) >= 3
+        and normal(texto) == normal(ULTIMA_FRASE)
+    )
+
+
 COMANDOS = {
     palavra: chave
     for chave, lista in {
@@ -84,7 +111,16 @@ def exclusivo():
     try:
         PARAR.clear()
         with EM_USO:
-            yield
+            fim = threading.Event()
+            vigia = threading.Thread(
+                target=observar, args=(fim, versao_parada()), daemon=True
+            )
+            vigia.start()
+            try:
+                yield
+            finally:
+                fim.set()
+                vigia.join(timeout=0.5)
     finally:
         AUDIO.release()
 
@@ -198,7 +234,13 @@ def ouvir(
             get_vad_model()
         if PARAR.wait(max(0, 0.35 - (time.monotonic() - ULTIMA_SAIDA))):
             return {"texto": "", "cancelado": True}
-        taxa = int(sd.query_devices(kind="input")["default_samplerate"])
+        dispositivo = sd.query_devices(kind="input")
+        if any(
+            m in dispositivo.get("name", "").casefold()
+            for m in ("stereo mix", "mixagem estéreo", "loopback", "what u hear")
+        ):
+            raise ValueError("Entrada de retorno detectada. Use um microfone real.")
+        taxa = int(dispositivo["default_samplerate"])
         if os.name == "nt":
             import winsound
 
@@ -236,6 +278,11 @@ def ouvir(
         if PARAR.is_set():
             return {"texto": "", "cancelado": True}
         if r["texto"]:
+            if not referencia and possivel_eco(r["texto"]):
+                return {
+                    "texto": "",
+                    "aviso": "Possível eco do professor. Confirme com fones antes de avaliar.",
+                }
             ordem = comando(r["texto"])
             if ordem:
                 r["comando"] = ordem
@@ -366,12 +413,13 @@ def falar(
     motor: Literal["auto", "local", "Windows", "Piper"] = "auto",
 ) -> dict[str, Any]:
     """Leia uma frase. Só auto + online pode enviar texto ao Edge."""
-    global ULTIMA_SAIDA
+    global ULTIMA_SAIDA, ULTIMA_FRASE
     with exclusivo():
         if evento and ("falar", evento) in ULTIMOS:
             return ULTIMOS["falar", evento]
         resultado = _falar(texto, voz, True if devagar else velocidade, online, motor)
         ULTIMA_SAIDA = time.monotonic()
+        ULTIMA_FRASE = texto if resultado["motor"] != "texto" else ""
         if PARAR.is_set():
             return {"motor": "interrompido"}
         if evento:

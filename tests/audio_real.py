@@ -42,6 +42,15 @@ class Real(unittest.TestCase):
                     self.assertIn(alvo, r["texto"].lower())
 
     def test_alinhamentos(self):
+        import fonetica
+
+        _, vocab = fonetica.modelo()
+        self.assertTrue(
+            all(
+                set(ipa.split()) <= set(vocab)
+                for ipa in fonetica.biblioteca()["referencias"].values()
+            )
+        )
         r = voz.transcrever(self.audio["en"], 16000, "en", FRASES["en"], True)["pistas"]
         print("IPA", r.get("ipa_estimado"), r.get("evidencia_fonetica"))
         self.assertEqual(len(r["wav2vec2"]), 8)

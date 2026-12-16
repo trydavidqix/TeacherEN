@@ -129,3 +129,23 @@ A Portuguese word left inside an English sentence.
 ## Adding another profile
 
 A different L1 profile (for example a `l1-ko.md` for the Korean patterns in the reference post) is a new file, with no code change. The category IDs are per profile.
+
+## Extensão TeacherEN para conversa e transferência
+
+Selecione apenas um contraste que ajude a explicar um erro observado. As frases abaixo ilustram sentidos específicos. Aceite outras soluções naturais. Depois da correção, peça uma nova tentativa, mude o contexto e registre o resultado.
+
+| Padrão | Em contexto | Nova situação |
+| --- | --- | --- |
+| false-friend / actually | “Actually, I'm in Lisbon” corrige uma informação. “I'm currently in Lisbon” situa no tempo. | Localização atual do servidor |
+| false-friend / intend | “I intend to apply” indica intenção. “I pretend to be a customer” descreve faz de conta. | Planos para uma live |
+| collocation / make-do | “I made a mistake while doing research.” Use a combinação inteira. | Make a decision, do the work |
+| verb-pattern / say-tell | “I told Sam about the bug.” “I said the build was ready.” | Relatar o feedback da marca |
+| countability / much-many | “How much footage?” e “How many clips?” distinguem material e unidades. | Informação e arquivos |
+| duration / since-for | “I've lived here since May” dá o marco. “For two years” dá a duração. | Trabalho remoto |
+| tense-aspect / experience | “I've shipped three apps” resume experiência até agora. “I shipped one in May” situa um fato encerrado. | Experiência de viagem |
+| preposition / time | “At noon on Monday in July.” | Marcar entrevista |
+| article / profession | “I'm a developer.” | Apresentar um colega |
+| adjective-order / noun | “A useful new tool.” | Descrever um headset |
+| calque / sense | “That makes sense” em vez da tradução literal de “faz sentido” com do. | Avaliar uma proposta |
+| question-form / auxiliary | “Where does it run?” Use o verbo base após does. | Perguntar o preço |
+| agreement / third-person | “She works remotely.” | Explicar o que o app faz |
