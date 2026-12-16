@@ -11,6 +11,11 @@ FUNCOES = {
     f.__name__: f
     for f in (
         memoria.progresso,
+        memoria.planejar,
+        memoria.parecer,
+        memoria.preferencias,
+        memoria.retorno,
+        memoria.desempenho,
         memoria.iniciar,
         memoria.marcar_etapa,
         memoria.vocabulario,
@@ -29,7 +34,21 @@ def main():
     args = parser.parse_args()
     try:
         campos = dict(c.split("=", 1) for c in args.campos)
-        for campo in ("aula", "cartao", "etapa", "nota", "acertos", "perguntas"):
+        for campo in (
+            "aula",
+            "cartao",
+            "etapa",
+            "nota",
+            "acertos",
+            "perguntas",
+            "total",
+            "turno",
+            "minutos",
+            "erro",
+            "segundos_ativos",
+            "velocidade",
+            "meta_minutos",
+        ):
             if campo in campos:
                 campos[campo] = int(campos[campo])
         resultado = validate_call(FUNCOES[args.acao])(**campos)
