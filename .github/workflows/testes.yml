@@ -1,0 +1,22 @@
+name: TeacherEN no Windows
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+
+jobs:
+  validar:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Instalar dependências e testar a partir de um clone limpo
+        shell: cmd
+        run: call Instalar.cmd --sem-modelo
+      - name: Conferir a configuração local e a consulta de progresso
+        shell: cmd
+        run: |
+          if not exist .codex\config.toml exit /b 1
+          .venv\Scripts\python.exe aula.py progresso || exit /b 1
+          git diff --exit-code

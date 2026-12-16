@@ -1,0 +1,27 @@
+[project]
+name = "teacheren"
+version = "1.0.0"
+description = "Professor de inglês americano para o Codex local"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "fsrs>=6.3,<7",
+  "mcp>=1.12,<2",
+  "pydantic>=2.11,<3",
+  "edge-tts>=7.2,<8",
+  "faster-whisper>=1.1,<2",
+  "av>=14,<17",
+  "sounddevice>=0.5,<1",
+  "numpy>=1.26,<3",
+  "miniaudio>=1.61,<2",
+  "cmudict>=1.0,<2",
+  "praat-parselmouth>=0.4.5,<0.5",
+]
+
+[tool.uv]
+package = false
+
+[project.optional-dependencies]
+acustica = [
+    "torch==2.8.0; sys_platform == 'win32' and platform_machine == 'AMD64'",
+    "torchaudio==2.8.0; sys_platform == 'win32' and platform_machine == 'AMD64'",
+]
