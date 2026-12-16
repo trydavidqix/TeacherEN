@@ -1,8 +1,32 @@
-# TeacherEN 🇺🇸
+# TeacherEN 3.0 🇺🇸
 
 Inglês americano para David, brasileiro em Portugal. Pratique por voz ou texto no Codex. O professor conduz uma troca por vez e explica em PT-BR. A memória local de inglês fica separada do TeacherFR-.
 
 [Auditoria, referências e limites](AUDITORIA.md) · [Testes no GitHub](https://github.com/trydavidqix/TeacherEN/actions/workflows/testes.yml) · [Guia do professor](AGENTS.md)
+
+## Atualizar da 2.0 para a 3.0 no Nitro
+
+Feche as aulas e o painel. Abra o PowerShell no clone que contém sua pasta `data`. A versão 2.0 já inclui o atualizador que faz backup antes de buscar mudanças.
+
+```powershell
+.\Atualizar.cmd --acustica --voz-local
+.\Diagnostico.cmd
+.\Testar-voz.cmd
+```
+
+O diagnóstico acima verifica a instalação. Para conferir também as vozes disponíveis no Edge, use `.\Diagnostico.cmd --online`. O teste de voz pede permissão. Para a primeira aula, reabra o projeto no Codex e diga
+
+> Faz meu diagnóstico completo em 30 minutos por voz local. Uma pergunta por vez, sem legenda na escuta. Quero começar com uma apresentação de aplicativo.
+
+Em uma aula interrompida, diga “Vamos continuar de onde paramos”. Para reativar a captura, peça explicitamente “Continuar por voz local”. Peça uma prova por escrito para avaliar leitura e escrita. Não é preciso repetir a instalação a cada aula.
+
+### Acompanhamento individual
+
+- “Qual é meu nível?” e “O que falta para chegar ao B1?” consultam cada competência. O nível de trabalho orienta a dificuldade. O consolidado depende de autonomia, tarefas variadas, retenção e transferência em várias aulas. Podem aparecer hipóteses provisórias ou em desenvolvimento.
+- “Como está minha pronúncia?”, “Onde estou errando mais?” e “Quanto evoluí este mês?” recuperam observações locais. Uma conversa livre e uma repetição têm históricos acústicos separados. Respostas incertas ficam fora dos resultados. A pronúncia precisa de escuta confirmada e análise utilizável.
+- “Quero revisar meus erros”, “Quero fazer uma prova”, “Quero conversar livremente” e “Me prepara para uma entrevista internacional” selecionam o treino. Outras opções incluem correção imediata, equilibrada ou ao final, imersão, aula intensiva e inglês profissional. Também pode pedir em inglês.
+- “Qual é meu plano desta semana?” consulta os exercícios, a justificativa e o que fazer se estiver fácil ou difícil. Informe interesses explicitamente, por exemplo “Gostei do treino de patrocínio. Minha próxima meta é negociar uma campanha de UGC”. A cada encerramento o professor guarda o balanço e recalcula as próximas três aulas, a semana e o mês.
+- Em `Dashboard.cmd`, expanda as competências e os períodos de 7, 30 e 90 dias. O radar usa pontos internos na dificuldade medida. Um eixo vazio significa que faltam dados. Consulte [critérios, fórmulas e exemplos fictícios](AUDITORIA.md). As estimativas pedagógicas não certificam proficiência.
 
 ## Instalar no Nitro
 
@@ -20,7 +44,7 @@ cd TeacherEN
 
 O diagnóstico não grava. O teste de voz pede permissão antes de gravar. Use fones e digite **LOCAL** para testar somente a síntese do computador. Enter envia frases de exemplo ao Edge. Selecione **S** para repetir uma frase depois do sinal.
 
-### Se já estudava na versão anterior
+### Se o clone for anterior à 2.0
 
 **Mantenha o clone que contém sua pasta data.** Feche as sessões do projeto e guarde uma cópia externa dessa pasta. Na primeira passagem da versão antiga para a nova, use estes comandos dentro do clone para fazer backup antes de substituir o próprio atualizador.
 
@@ -65,7 +89,7 @@ As opções são cumulativas. O Whisper ocupa aproximadamente 145 MB, o modelo d
 
 No modo automático, o Edge recebe o texto a ler. Escolha Jenny, Guy, Aria, Andrew ou Ava para inglês e Francisca para português. As falhas acionam um intervalo de espera e a troca para Piper ou SAPI. **Voz local** dispensa o Edge. As vozes locais têm identidade própria e dependem dos modelos instalados. Não alteramos saídas padrão, drivers, OBS ou TikTok LIVE Studio. Para evitar eco, não use mixagem estéreo nem um cabo virtual com retorno como entrada.
 
-A gravação fica em memória. A transcrição e as informações consultadas pelo MCP entram na conversa do Codex. O Codex ainda requer conexão e usa os limites da sua conta. Há bloqueio de áudio simultâneo, autorização temporária por sessão e duração limitada. O detector espera cerca de oito segundos pelo início da fala. O teto total é de 10 s para repetição, 22 s para conversa, 45 s para fluência e 60 s para entrevista. Pausas naturais encerram o turno antes desses limites. A análise completa de fonemas é para trechos curtos e referências cadastradas.
+A gravação fica em memória. A transcrição e as informações consultadas pelo MCP entram na conversa do Codex. O Codex ainda requer conexão e usa os limites da sua conta. Há bloqueio de áudio simultâneo, autorização temporária por sessão e duração limitada. O detector espera cerca de oito segundos pelo início da fala. O teto total é de 10 s para repetição, 22 s para conversa, 45 s para fluência e 60 s para entrevista. Pausas naturais encerram o turno antes desses limites. O alinhamento por fonema usa trechos curtos e uma das 139 referências IPA cadastradas. As hipóteses podem divergir por variação legítima, ruído ou erro do modelo.
 
 ### O que estudar
 
@@ -108,6 +132,7 @@ Para desenvolvimento com uv, use Python 3.12. Em Linux, instale PortAudio para d
 uv sync --locked --all-extras
 uv run --all-extras python preparar.py --acustica --voz-local
 uv run --all-extras python -m unittest discover -s tests -v
+uv run --all-extras python -m tests.continuidade
 uv run --all-extras python -m tests.audio_real
 uv run --all-extras python -m tests.edge_online
 ```
