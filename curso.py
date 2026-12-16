@@ -1,3 +1,7 @@
+import json
+from functools import lru_cache
+from pathlib import Path
+
 """Planos de aula. Os dados nos diálogos são fictícios."""
 
 ETAPAS = [
@@ -142,21 +146,234 @@ CENARIOS = {
         "Let's meet by the bridge.",
         "bridge · finalize em /dʒ/ sem acrescentar uma vogal.",
     ),
+    "gta": (
+        "Negociar uma corrida fictícia no GTA.",
+        "Where are you headed?",
+        "The main road is closed.",
+        "The ride to the pier costs twelve dollars.",
+        {"fare": "tarifa", "pier": "píer", "detour": "desvio"},
+        "The fare is twelve dollars.",
+        "R americano em fare sem bater a língua.",
+    ),
+    "academia": (
+        "Revezar um aparelho na academia.",
+        "Are you using this bench?",
+        "Someone else is waiting too.",
+        "I have two sets left before my break.",
+        {"set": "série", "rep": "repetição", "bench": "banco"},
+        "Can I work in with you?",
+        "Ligue work e in sem vogal extra.",
+    ),
+    "apresentacao": (
+        "Demonstrar um aplicativo para criadores.",
+        "What problem does this app solve?",
+        "Your screen froze.",
+        "The free plan includes five exports per month.",
+        {"demo": "demonstração", "export": "exportação", "feature": "recurso"},
+        "Let me show you how it works.",
+        "Reduza let me na fala informal.",
+    ),
+    "negociacao": (
+        "Fechar um contrato internacional fictício.",
+        "What's your hourly rate?",
+        "We pay in euros.",
+        "The second payment is due in June.",
+        {"invoice": "fatura", "scope": "escopo", "deposit": "entrada"},
+        "Does that include two revisions?",
+        "TH sonoro de that e tonicidade de revisions.",
+    ),
+    "atendimento": (
+        "Responder a um cliente por e-mail.",
+        "How can I sign back in?",
+        "The reset link expired.",
+        "Your new link expires in twenty minutes.",
+        {"refund": "reembolso", "issue": "problema", "receipt": "recibo"},
+        "I'll send a new link.",
+        "Contração I'll e consoante final de link.",
+    ),
+    "streaming": (
+        "Moderar um chat durante uma live.",
+        "Can you see my screen?",
+        "The chat is moving too fast.",
+        "We'll take questions after the next round.",
+        {"chat": "chat", "delay": "atraso", "viewer": "espectador"},
+        "Welcome back to the stream.",
+        "Comece stream sem i antes do s.",
+    ),
+    "networking": (
+        "Fazer amizade num encontro de tecnologia.",
+        "What brings you here?",
+        "I need to catch a train.",
+        "The next meetup is on Friday at six.",
+        {"meetup": "encontro", "hobby": "passatempo", "coffee break": "intervalo"},
+        "What are you working on?",
+        "Redução natural de are em conversa.",
+    ),
+    "inteligencia_artificial": (
+        "Explicar limites de IA a um cliente.",
+        "How do you check the output?",
+        "The source doesn't exist.",
+        "We checked the draft against two sources.",
+        {"bias": "viés", "claim": "afirmação", "output": "saída"},
+        "We need to check the source.",
+        "Marque check e source, reduza to.",
+    ),
+    "criacao_de_conteudo": (
+        "Gravar um unboxing com tutorial.",
+        "What's in the box?",
+        "The cable is missing.",
+        "Hold the button for three seconds.",
+        {
+            "setup": "configuração inicial",
+            "charger": "carregador",
+            "footage": "material gravado",
+        },
+        "Press the button to pair it.",
+        "Em button ouça o t glotal possível no inglês americano.",
+    ),
+    "trabalho_remoto": (
+        "Coordenar a entrega entre Lisboa e os EUA.",
+        "When are you online?",
+        "Our time zones changed.",
+        "The build is ready for review at nine Pacific.",
+        {
+            "handoff": "passagem de tarefa",
+            "overlap": "horário em comum",
+            "timezone": "fuso horário",
+        },
+        "I'll hand it off at noon.",
+        "Ligue hand it off e observe o flap em it off.",
+    ),
+}
+
+DURACOES = (5, 15, 30, 45, 60)
+NIVEIS = ("A1", "A2", "B1", "B2", "C1", "C2")
+METODOS = {
+    "compreensão oral": "Ditado sem legenda e confirmação de um detalhe",
+    "expressão oral": "Roleplay com imprevisto e reformulação",
+    "pronúncia": "Pares mínimos e shadowing com uma segunda tentativa",
+    "gramática": "Recuperação ativa de uma estrutura em duas frases novas",
+    "vocabulário": "Active recall de cartões FSRS vencidos em contexto",
+    "fluência": "Conversa livre com reconto sem roteiro",
+    "leitura": "Localizar uma condição num aviso ou contrato",
+    "escrita": "Redigir e revisar uma mensagem para o interlocutor",
 }
 
 
-def roteiro(cenario, etapa):
-    meta, abertura, imprevisto, ditado, termos, frase, foco = CENARIOS[cenario]
-    return {
-        "cenario": cenario,
-        "objetivo": meta,
-        "abertura": abertura,
-        "imprevisto": imprevisto,
-        "ditado": ditado,
-        "termos": termos,
-        "repeticao": frase,
-        "articulacao": foco,
-        "etapas": ETAPAS,
-        "etapa_atual": etapa,
-        "minutos_previstos": sum(m for _, m in ETAPAS[:etapa]),
-    }
+def validar(dados):
+    def texto(x):
+        return isinstance(x, str) and bool(x.strip())
+
+    if (
+        dados.get("agent"),
+        dados.get("memory"),
+        dados.get("target"),
+        dados.get("native"),
+    ) != ("teacher_en", "teacheren", "en-US", "pt-BR"):
+        raise ValueError("Identidade do perfil")
+    cenas = dados.get("scenarios", [])
+    ids = [c.get("id") for c in cenas]
+    if ids != list(CENARIOS):
+        raise ValueError("IDs ausentes, duplicados ou fora do rodízio")
+    for c in cenas:
+        k = c["id"]
+        m, a, i, d, v, f, t = CENARIOS[k]
+        if (
+            not all(
+                texto(c.get(x))
+                for x in ("name", "goal", "description", "opening", "twist")
+            )
+            or c.get("vocabulary") != v
+            or c["description"] != m
+        ):
+            raise ValueError(k)
+        lv = c.get("levels", {})
+        if (
+            set(lv) != set(NIVEIS)
+            or not all(map(texto, lv.values()))
+            or len(set(lv.values())) != 6
+        ):
+            raise ValueError(k + " níveis")
+        for chave in (
+            "american",
+            "phrasal_verbs",
+            "idioms",
+            "transfer",
+            "questions",
+            "twists",
+            "criteria",
+            "dialogues",
+            "listening",
+            "pronunciation",
+        ):
+            r = c.get(chave)
+            if not isinstance(r, list) or len(r) < (
+                1 if chave in ("american", "phrasal_verbs", "idioms", "transfer") else 2
+            ):
+                raise ValueError(k + " " + chave)
+            for x in r:
+                if chave in ("listening", "pronunciation"):
+                    campos = (
+                        ("text", "question", "key")
+                        if chave == "listening"
+                        else ("text", "focus")
+                    )
+                    ok = isinstance(x, dict) and all(texto(x.get(z)) for z in campos)
+                elif chave == "dialogues":
+                    ok = isinstance(x, list) and len(x) >= 2 and all(map(texto, x))
+                else:
+                    ok = texto(x)
+                if not ok:
+                    raise ValueError(k + " " + chave)
+        if (
+            c["questions"] != [a, c["opening"]]
+            or c["twists"] != [i, c["twist"]]
+            or c["listening"][0]["text"] != d
+            or c["pronunciation"][0] != {"text": f, "focus": t}
+        ):
+            raise ValueError(k + " roteiro divergente")
+    return {x["id"]: x for x in cenas}
+
+
+@lru_cache
+def perfil():
+    return validar(
+        json.loads(
+            Path(__file__).with_name("teacher_en.json").read_text(encoding="utf-8")
+        )
+    )
+
+
+def roteiro(cenario, etapa, minutos=30, rodada=0, nivel="A1"):
+    if minutos not in DURACOES or nivel not in NIVEIS:
+        raise ValueError("Duração ou nível inválido")
+    c = perfil()[cenario]
+
+    def variante(k):
+        return c[k][rodada % len(c[k])]
+
+    pr = variante("pronunciation")
+    seg = [m * minutos * 2 for _, m in ETAPAS]
+    return dict(
+        cenario=cenario,
+        objetivo=c["description"],
+        abertura=variante("questions"),
+        imprevisto=variante("twists"),
+        ditado=variante("listening")["text"],
+        termos=c["vocabulary"],
+        repeticao=pr["text"],
+        articulacao=pr["focus"],
+        etapas=[(n, t / 60) for (n, _), t in zip(ETAPAS, seg)],
+        etapa_atual=etapa,
+        minutos_previstos=sum(seg[:etapa]) / 60,
+        duracao=minutos,
+        segundos_por_etapa=seg,
+        variacao=rodada + 1,
+        dialogo=variante("dialogues"),
+        escuta=variante("listening"),
+        nivel=nivel,
+        desafio=c["levels"][nivel],
+        criterios=c["criteria"],
+        transferencia=variante("transfer"),
+        expressoes={k: c[k] for k in ("american", "phrasal_verbs", "idioms")},
+    )

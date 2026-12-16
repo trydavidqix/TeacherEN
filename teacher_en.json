@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "agent": "teacher_en",
   "native": "pt-BR",
   "target": "en-US",
@@ -9,61 +9,1568 @@
       "id": "cotidiano",
       "opening": "Would you like that for here or to go?",
       "twist": "We only have large cups left.",
-      "goal": "Confirmar tamanho e preço antes de pedir."
+      "goal": "Confirmar tamanho e preço antes de pedir.",
+      "name": "Café no bairro",
+      "description": "Pedir café, escolher o tamanho e confirmar o preço.",
+      "vocabulary": {
+        "Could I get…?": "Pode me dar…?",
+        "to go": "para viagem",
+        "We're out of…": "Acabou…"
+      },
+      "american": [
+        "I'm all set"
+      ],
+      "phrasal_verbs": [
+        "pick up"
+      ],
+      "idioms": [
+        "on the house"
+      ],
+      "questions": [
+        "Hi there! What can I get started for you?",
+        "Would you like that for here or to go?"
+      ],
+      "twists": [
+        "We're out of oat milk. Would regular milk work?",
+        "We only have large cups left."
+      ],
+      "dialogues": [
+        [
+          "Hi there! What can I get started for you?",
+          "I'll take a small one."
+        ],
+        [
+          "Would you like that for here or to go?",
+          "We only have large cups left."
+        ]
+      ],
+      "listening": [
+        {
+          "text": "A small iced coffee to go is three dollars and fifty cents.",
+          "question": "What specific detail should you remember?",
+          "key": "A small iced coffee to go is three dollars and fifty cents."
+        },
+        {
+          "text": "Your order will be ready in five minutes.",
+          "question": "When can I get my order?",
+          "key": "Your order will be ready in five minutes."
+        }
+      ],
+      "pronunciation": [
+        {
+          "text": "Could I get a small coffee to go?",
+          "focus": "small · comece com /s/ antes do /m/, sem adicionar um i."
+        },
+        {
+          "text": "I'll take a small one.",
+          "focus": "flap T em water"
+        }
+      ],
+      "criteria": [
+        "Confirmar tamanho e preço antes de pedir.",
+        "Confirmar o detalhe de escuta sem ajuda e reagir ao imprevisto."
+      ],
+      "transfer": [
+        "Pedir um sanduíche sem queijo."
+      ],
+      "levels": {
+        "A1": "Order a small coffee with milk.",
+        "A2": "Ask about dairy-free options.",
+        "B1": "Explain how you make coffee at home in Portugal.",
+        "B2": "Politely request a replacement for the wrong drink.",
+        "C1": "Compare unwritten rules at Brazilian and Portuguese cafés.",
+        "C2": "Defuse a tipping misunderstanding with self-deprecating humor."
+      }
     },
     {
       "id": "viagem",
       "opening": "What name is the reservation under?",
       "twist": "I can’t find that booking.",
-      "goal": "Usar nome fictício e pedir outra forma de confirmação."
+      "goal": "Usar nome fictício e pedir outra forma de confirmação.",
+      "name": "Conexão em Miami",
+      "description": "Resolver uma conexão perdida em Miami e localizar o portão.",
+      "vocabulary": {
+        "connecting flight": "voo de conexão",
+        "boarding pass": "cartão de embarque",
+        "aisle seat": "assento no corredor"
+      },
+      "american": [
+        "I'm on standby"
+      ],
+      "phrasal_verbs": [
+        "check in"
+      ],
+      "idioms": [
+        "cut it close"
+      ],
+      "questions": [
+        "Where are you headed today?",
+        "What name is the reservation under?"
+      ],
+      "twists": [
+        "The next flight is full. Would you like to fly out tomorrow?",
+        "I can’t find that booking."
+      ],
+      "dialogues": [
+        [
+          "Where are you headed today?",
+          "Could I take a later flight?"
+        ],
+        [
+          "What name is the reservation under?",
+          "I can’t find that booking."
+        ]
+      ],
+      "listening": [
+        {
+          "text": "Your flight to Boston leaves from gate fifteen at eight thirty.",
+          "question": "What specific detail should you remember?",
+          "key": "Your flight to Boston leaves from gate fifteen at eight thirty."
+        },
+        {
+          "text": "Boarding ends at gate twelve at noon.",
+          "question": "Which gate should I go to?",
+          "key": "Boarding ends at gate twelve at noon."
+        }
+      ],
+      "pronunciation": [
+        {
+          "text": "Does this flight leave at fifteen past six?",
+          "focus": "fifTEEN × FIFty · destaque a sílaba forte e confira o número."
+        },
+        {
+          "text": "Could I take a later flight?",
+          "focus": "weak form de a"
+        }
+      ],
+      "criteria": [
+        "Usar nome fictício e pedir outra forma de confirmação.",
+        "Confirmar o detalhe de escuta sem ajuda e reagir ao imprevisto."
+      ],
+      "transfer": [
+        "Remarcar um ônibus."
+      ],
+      "levels": {
+        "A1": "Ask where your next flight leaves from.",
+        "A2": "Tell the agent your first flight arrived late.",
+        "B1": "Explain why you might miss your connection in Newark.",
+        "B2": "Request a route that gets you to Boston tonight.",
+        "C1": "Make a persuasive case for overnight accommodations.",
+        "C2": "Challenge contradictory rebooking advice without implying dishonesty."
+      }
     },
     {
       "id": "software",
       "opening": "What does your app do?",
       "twist": "Could you explain that without technical terms?",
-      "goal": "Explicar o benefício com um exemplo concreto."
+      "goal": "Explicar o benefício com um exemplo concreto.",
+      "name": "Código em produção",
+      "description": "Explicar a um colega por que o assistente de IA responde com dados antigos.",
+      "vocabulary": {
+        "stale data": "dados desatualizados",
+        "rule out": "descartar uma hipótese",
+        "roll back": "reverter uma mudança"
+      },
+      "american": [
+        "Let's ship it"
+      ],
+      "phrasal_verbs": [
+        "roll back"
+      ],
+      "idioms": [
+        "back to square one"
+      ],
+      "questions": [
+        "What changed in the last release?",
+        "What does your app do?"
+      ],
+      "twists": [
+        "The model works locally. How would you narrow down the problem?",
+        "Could you explain that without technical terms?"
+      ],
+      "dialogues": [
+        [
+          "What changed in the last release?",
+          "We can reproduce the bug."
+        ],
+        [
+          "What does your app do?",
+          "Could you explain that without technical terms?"
+        ]
+      ],
+      "listening": [
+        {
+          "text": "The cache still serves old results for up to five minutes.",
+          "question": "What specific detail should you remember?",
+          "key": "The cache still serves old results for up to five minutes."
+        },
+        {
+          "text": "The error only affects Android devices.",
+          "question": "Which devices are affected?",
+          "key": "The error only affects Android devices."
+        }
+      ],
+      "pronunciation": [
+        {
+          "text": "We need to ship the fix this week.",
+          "focus": "ship /ɪ/ × sheep /i/ · relaxe a língua em ship. Compare com week."
+        },
+        {
+          "text": "We can reproduce the bug.",
+          "focus": "ênfase de reproduce"
+        }
+      ],
+      "criteria": [
+        "Explicar o benefício com um exemplo concreto.",
+        "Confirmar o detalhe de escuta sem ajuda e reagir ao imprevisto."
+      ],
+      "transfer": [
+        "Desenhar e explicar a arquitetura a um estagiário."
+      ],
+      "levels": {
+        "A1": "Name the broken button in your app.",
+        "A2": "Describe what happens when you open Settings.",
+        "B1": "Walk a teammate through reproducing a crash.",
+        "B2": "Explain why a recent update might have introduced the bug.",
+        "C1": "Present a debugging hypothesis consistent with conflicting logs.",
+        "C2": "Defend rolling back despite inconclusive evidence about the root cause."
+      }
     },
     {
       "id": "entrevista",
       "opening": "Tell me about a project you shipped.",
       "twist": "How did you know it worked?",
-      "goal": "Explicar a própria contribuição e citar evidência real."
+      "goal": "Explicar a própria contribuição e citar evidência real.",
+      "name": "Entrevista STAR",
+      "description": "Apresentar uma decisão técnica pelo método STAR e explicar o resultado.",
+      "vocabulary": {
+        "trade-off": "escolha com vantagens e perdas",
+        "take ownership": "assumir a responsabilidade",
+        "measurable impact": "impacto mensurável"
+      },
+      "american": [
+        "Here's what I did"
+      ],
+      "phrasal_verbs": [
+        "step up"
+      ],
+      "idioms": [
+        "learn the ropes"
+      ],
+      "questions": [
+        "Tell me about a time you had to make a difficult trade-off.",
+        "Tell me about a project you shipped."
+      ],
+      "twists": [
+        "What did you personally contribute, and how did you measure success?",
+        "How did you know it worked?"
+      ],
+      "dialogues": [
+        [
+          "Tell me about a time you had to make a difficult trade-off.",
+          "I owned the rollout."
+        ],
+        [
+          "Tell me about a project you shipped.",
+          "How did you know it worked?"
+        ]
+      ],
+      "listening": [
+        {
+          "text": "We cut load time from four seconds to just under two.",
+          "question": "What specific detail should you remember?",
+          "key": "We cut load time from four seconds to just under two."
+        },
+        {
+          "text": "We launched two weeks ahead of schedule.",
+          "question": "When did the team launch?",
+          "key": "We launched two weeks ahead of schedule."
+        }
+      ],
+      "pronunciation": [
+        {
+          "text": "I led a team of three developers.",
+          "focus": "three × tree · para /θ/, aproxime a ponta da língua dos dentes e solte o ar."
+        },
+        {
+          "text": "I owned the rollout.",
+          "focus": "ED em owned"
+        }
+      ],
+      "criteria": [
+        "Explicar a própria contribuição e citar evidência real.",
+        "Confirmar o detalhe de escuta sem ajuda e reagir ao imprevisto."
+      ],
+      "transfer": [
+        "Contar um fracasso voluntário num projeto pessoal."
+      ],
+      "levels": {
+        "A1": "Name a recent project.",
+        "A2": "Describe one problem your team faced.",
+        "B1": "Explain your responsibilities when the project fell behind.",
+        "B2": "Structure a STAR response around a difficult technical decision.",
+        "C1": "Quantify impact without overstating your role.",
+        "C2": "Reframe a disappointing result as evidence of sound judgment under uncertainty."
+      }
     },
     {
       "id": "reuniao",
       "opening": "What did you fix yesterday?",
       "twist": "The same bug is back.",
-      "goal": "Descrever a mudança e combinar o próximo passo."
+      "goal": "Descrever a mudança e combinar o próximo passo.",
+      "name": "Reunião de equipe",
+      "description": "Resumir o progresso na daily e negociar uma nova data.",
+      "vocabulary": {
+        "on track": "dentro do previsto",
+        "blocker": "impedimento",
+        "follow up": "dar retorno"
+      },
+      "american": [
+        "Quick heads-up"
+      ],
+      "phrasal_verbs": [
+        "follow up"
+      ],
+      "idioms": [
+        "on the same page"
+      ],
+      "questions": [
+        "What did you finish yesterday, and what's blocking you?",
+        "What did you fix yesterday?"
+      ],
+      "twists": [
+        "Our client needs a demo today. What can we show?",
+        "The same bug is back."
+      ],
+      "dialogues": [
+        [
+          "What did you finish yesterday, and what's blocking you?",
+          "I'll check in tomorrow."
+        ],
+        [
+          "What did you fix yesterday?",
+          "The same bug is back."
+        ]
+      ],
+      "listening": [
+        {
+          "text": "Let's move the demo to Thursday at noon Eastern time.",
+          "question": "What specific detail should you remember?",
+          "key": "Let's move the demo to Thursday at noon Eastern time."
+        },
+        {
+          "text": "The design team needs one more day.",
+          "question": "Who needs extra time?",
+          "key": "The design team needs one more day."
+        }
+      ],
+      "pronunciation": [
+        {
+          "text": "We finished the tests last night.",
+          "focus": "finished · o final -ed aqui soa como /t/, sem outra sílaba."
+        },
+        {
+          "text": "I'll check in tomorrow.",
+          "focus": "linking em check in"
+        }
+      ],
+      "criteria": [
+        "Descrever a mudança e combinar o próximo passo.",
+        "Confirmar o detalhe de escuta sem ajuda e reagir ao imprevisto."
+      ],
+      "transfer": [
+        "Resumir decisões por e-mail."
+      ],
+      "levels": {
+        "A1": "Say what you finished yesterday.",
+        "A2": "Describe your plan for today.",
+        "B1": "Explain what's keeping you from finishing a feature.",
+        "B2": "Give a concise standup update identifying an external dependency.",
+        "C1": "Challenge an unrealistic deadline without derailing the meeting.",
+        "C2": "Signal that a blocker warrants escalation without undermining its owner."
+      }
     },
     {
       "id": "patrocinio",
       "opening": "What would you include in a sponsored video?",
       "twist": "Could we also run it as a paid ad?",
-      "goal": "Negociar prazo e uso adicional do vídeo."
+      "goal": "Negociar prazo e uso adicional do vídeo.",
+      "name": "Campanha UGC",
+      "description": "Negociar cachê, prazo e direitos de uso com uma marca fictícia.",
+      "vocabulary": {
+        "flat fee": "valor fixo",
+        "usage rights": "direitos de uso",
+        "deliverables": "entregas combinadas"
+      },
+      "american": [
+        "That works for me"
+      ],
+      "phrasal_verbs": [
+        "work out"
+      ],
+      "idioms": [
+        "meet halfway"
+      ],
+      "questions": [
+        "What would you charge for a sponsored video?",
+        "What would you include in a sponsored video?"
+      ],
+      "twists": [
+        "Can we also use the clip in paid ads for six months?",
+        "Could we also run it as a paid ad?"
+      ],
+      "dialogues": [
+        [
+          "What would you charge for a sponsored video?",
+          "Paid usage costs extra."
+        ],
+        [
+          "What would you include in a sponsored video?",
+          "Could we also run it as a paid ad?"
+        ]
+      ],
+      "listening": [
+        {
+          "text": "Our offer includes one video and two revisions, with no exclusivity.",
+          "question": "What specific detail should you remember?",
+          "key": "Our offer includes one video and two revisions, with no exclusivity."
+        },
+        {
+          "text": "We need three vertical clips by June.",
+          "question": "How many clips do you need?",
+          "key": "We need three vertical clips by June."
+        }
+      ],
+      "pronunciation": [
+        {
+          "text": "That rate covers one video per month.",
+          "focus": "rate × late · em /ɹ/ não toque o céu da boca com a ponta da língua."
+        },
+        {
+          "text": "Paid usage costs extra.",
+          "focus": "contraste de paid e extra"
+        }
+      ],
+      "criteria": [
+        "Negociar prazo e uso adicional do vídeo.",
+        "Confirmar o detalhe de escuta sem ajuda e reagir ao imprevisto."
+      ],
+      "transfer": [
+        "Negociar exclusividade de uma live."
+      ],
+      "levels": {
+        "A1": "Introduce yourself to a brand representative.",
+        "A2": "Describe your product videos.",
+        "B1": "Pitch a UGC video for a Portuguese travel brand.",
+        "B2": "Explain its appeal to Brazilians abroad.",
+        "C1": "Justify a higher fee for extended paid ad rights.",
+        "C2": "Counter a request for perpetual usage while preserving the brand's enthusiasm."
+      }
     },
     {
       "id": "review",
       "opening": "Who would you recommend this headset to?",
       "twist": "What if I wear glasses?",
-      "goal": "Distinguir observação pessoal de hipótese."
+      "goal": "Distinguir observação pessoal de hipótese.",
+      "name": "Review de headset",
+      "description": "Comparar dois fones, citar uma limitação e dar um veredito.",
+      "vocabulary": {
+        "worth the price": "vale o preço",
+        "drawback": "ponto negativo",
+        "battery life": "autonomia da bateria"
+      },
+      "american": [
+        "It's a solid pick"
+      ],
+      "phrasal_verbs": [
+        "try out"
+      ],
+      "idioms": [
+        "bang for your buck"
+      ],
+      "questions": [
+        "Who would you recommend these headphones to?",
+        "Who would you recommend this headset to?"
+      ],
+      "twists": [
+        "The cheaper pair has better battery life. Why pay more?",
+        "What if I wear glasses?"
+      ],
+      "dialogues": [
+        [
+          "Who would you recommend these headphones to?",
+          "It feels a little tight."
+        ],
+        [
+          "Who would you recommend this headset to?",
+          "What if I wear glasses?"
+        ]
+      ],
+      "listening": [
+        {
+          "text": "The mic sounds clear indoors but picks up wind outside.",
+          "question": "What specific detail should you remember?",
+          "key": "The mic sounds clear indoors but picks up wind outside."
+        },
+        {
+          "text": "The battery lasts eighteen hours.",
+          "question": "How long does it last?",
+          "key": "The battery lasts eighteen hours."
+        }
+      ],
+      "pronunciation": [
+        {
+          "text": "The sound is great for the price.",
+          "focus": "price × prize · em price o /s/ final é surdo, em prize o /z/ vibra."
+        },
+        {
+          "text": "It feels a little tight.",
+          "focus": "flap T em little"
+        }
+      ],
+      "criteria": [
+        "Distinguir observação pessoal de hipótese.",
+        "Confirmar o detalhe de escuta sem ajuda e reagir ao imprevisto."
+      ],
+      "transfer": [
+        "Comparar câmeras em ambientes escuros."
+      ],
+      "levels": {
+        "A1": "Say which headset color you prefer.",
+        "A2": "Describe comfort after an hour.",
+        "B1": "Compare microphone quality on video calls.",
+        "B2": "Explain whether battery life justifies the premium.",
+        "C1": "Qualify your recommendation for gamers with glasses.",
+        "C2": "Reconcile favorable listening impressions with measurements showing uneven frequency response."
+      }
     },
     {
       "id": "vlog",
       "opening": "What surprised you most today?",
       "twist": "Can you tell that story in ten seconds?",
-      "goal": "Regravar preservando o detalhe mais importante."
+      "goal": "Regravar preservando o detalhe mais importante.",
+      "name": "Vlog em Portugal",
+      "description": "Gravar abertura, transição e convite final para um vlog de viagem.",
+      "vocabulary": {
+        "come along": "venha comigo",
+        "behind the scenes": "nos bastidores",
+        "wrap up": "encerrar"
+      },
+      "american": [
+        "Check this out"
+      ],
+      "phrasal_verbs": [
+        "head out"
+      ],
+      "idioms": [
+        "off the beaten path"
+      ],
+      "questions": [
+        "What's the first thing you want your viewers to see?",
+        "What surprised you most today?"
+      ],
+      "twists": [
+        "The market is closed. How will you introduce your backup plan?",
+        "Can you tell that story in ten seconds?"
+      ],
+      "dialogues": [
+        [
+          "What's the first thing you want your viewers to see?",
+          "We're taking the train."
+        ],
+        [
+          "What surprised you most today?",
+          "Can you tell that story in ten seconds?"
+        ]
+      ],
+      "listening": [
+        {
+          "text": "We're heading downtown before the rain starts this afternoon.",
+          "question": "What specific detail should you remember?",
+          "key": "We're heading downtown before the rain starts this afternoon."
+        },
+        {
+          "text": "Our bus leaves at quarter past ten.",
+          "question": "When does the bus leave?",
+          "key": "Our bus leaves at quarter past ten."
+        }
+      ],
+      "pronunciation": [
+        {
+          "text": "Come along for a walk downtown.",
+          "focus": "walk × work · o l de walk é mudo. Em work, mantenha o r americano."
+        },
+        {
+          "text": "We're taking the train.",
+          "focus": "contração we're"
+        }
+      ],
+      "criteria": [
+        "Regravar preservando o detalhe mais importante.",
+        "Confirmar o detalhe de escuta sem ajuda e reagir ao imprevisto."
+      ],
+      "transfer": [
+        "Abrir um vlog de academia."
+      ],
+      "levels": {
+        "A1": "Say where you are today.",
+        "A2": "Describe the view from your hotel.",
+        "B1": "Narrate a train delay in Portugal.",
+        "B2": "Build anticipation for a hidden beach in your opening.",
+        "C1": "Reflect on a trip that challenged your assumptions.",
+        "C2": "Use dry humor about a disappointing trip without belittling local residents."
+      }
     },
     {
       "id": "cs2",
       "opening": "What should we do next round?",
       "twist": "Sorry, I missed that call.",
-      "goal": "Reformular o plano em uma frase curta."
+      "goal": "Reformular o plano em uma frase curta.",
+      "name": "Lobby de CS2",
+      "description": "Coordenar a comunicação da equipe no CS2 e confirmar o áudio.",
+      "vocabulary": {
+        "you're muted": "seu microfone está no mudo",
+        "cutting out": "falhando",
+        "loud and clear": "alto e claro"
+      },
+      "american": [
+        "I'm down for that"
+      ],
+      "phrasal_verbs": [
+        "hop on"
+      ],
+      "idioms": [
+        "call it a day"
+      ],
+      "questions": [
+        "Can everyone hear me in voice chat?",
+        "What should we do next round?"
+      ],
+      "twists": [
+        "You're cutting out. Can you say that again?",
+        "Sorry, I missed that call."
+      ],
+      "dialogues": [
+        [
+          "Can everyone hear me in voice chat?",
+          "Let's keep it short."
+        ],
+        [
+          "What should we do next round?",
+          "Sorry, I missed that call."
+        ]
+      ],
+      "listening": [
+        {
+          "text": "Let's take a short break and meet back in the lobby in two minutes.",
+          "question": "What specific detail should you remember?",
+          "key": "Let's take a short break and meet back in the lobby in two minutes."
+        },
+        {
+          "text": "Sam has to leave after one game.",
+          "question": "Who has to leave early?",
+          "key": "Sam has to leave after one game."
+        }
+      ],
+      "pronunciation": [
+        {
+          "text": "Can you hear me now?",
+          "focus": "hear × ear · deixe o ar sair de leve no /h/ de hear."
+        },
+        {
+          "text": "Let's keep it short.",
+          "focus": "linking de keep it"
+        }
+      ],
+      "criteria": [
+        "Reformular o plano em uma frase curta.",
+        "Confirmar o detalhe de escuta sem ajuda e reagir ao imprevisto."
+      ],
+      "transfer": [
+        "Combinar uma partida com outro grupo."
+      ],
+      "levels": {
+        "A1": "Greet your teammates in the lobby.",
+        "A2": "Ask which map they prefer.",
+        "B1": "Explain why you want a shorter session.",
+        "B2": "Suggest a fair way to choose the map.",
+        "C1": "Redirect a tense conversation toward shared expectations.",
+        "C2": "Defuse sarcasm without sounding condescending or taking sides."
+      }
     },
     {
       "id": "fortnite",
       "opening": "Where should we meet up?",
       "twist": "I can’t get there in time.",
-      "goal": "Combinar um ponto de encontro alternativo."
+      "goal": "Combinar um ponto de encontro alternativo.",
+      "name": "Mapa de Fortnite",
+      "description": "Combinar onde se encontrar no mapa do Fortnite e mudar o plano em equipe.",
+      "vocabulary": {
+        "mark the map": "marcar o mapa",
+        "stick together": "ficar juntos",
+        "on my way": "estou a caminho"
+      },
+      "american": [
+        "Gotcha"
+      ],
+      "phrasal_verbs": [
+        "meet up"
+      ],
+      "idioms": [
+        "on the same wavelength"
+      ],
+      "questions": [
+        "Where should we meet up?",
+        "Where should we meet up?"
+      ],
+      "twists": [
+        "I can't see your marker. Could you pick another spot?",
+        "I can’t get there in time."
+      ],
+      "dialogues": [
+        [
+          "Where should we meet up?",
+          "I'll mark the bridge."
+        ],
+        [
+          "Where should we meet up?",
+          "I can’t get there in time."
+        ]
+      ],
+      "listening": [
+        {
+          "text": "Let's meet by the blue bridge across the river.",
+          "question": "What specific detail should you remember?",
+          "key": "Let's meet by the blue bridge across the river."
+        },
+        {
+          "text": "My marker is north of the lake.",
+          "question": "Where is the marker?",
+          "key": "My marker is north of the lake."
+        }
+      ],
+      "pronunciation": [
+        {
+          "text": "Let's meet by the bridge.",
+          "focus": "bridge · finalize em /dʒ/ sem acrescentar uma vogal."
+        },
+        {
+          "text": "I'll mark the bridge.",
+          "focus": "final de bridge"
+        }
+      ],
+      "criteria": [
+        "Combinar um ponto de encontro alternativo.",
+        "Confirmar o detalhe de escuta sem ajuda e reagir ao imprevisto."
+      ],
+      "transfer": [
+        "Explicar o caminho até uma estação."
+      ],
+      "levels": {
+        "A1": "Ask someone to mark the map.",
+        "A2": "Identify your marker by color.",
+        "B1": "Explain where to mark a spot near the river.",
+        "B2": "Distinguish two nearby meeting points.",
+        "C1": "Propose a marking system for players without voice chat.",
+        "C2": "Resolve conflicting interpretations of a marker using precise spatial language."
+      }
+    },
+    {
+      "id": "gta",
+      "opening": "Can you drop me off downtown?",
+      "twist": "I only have ten bucks.",
+      "goal": "Combinar destino e valor em personagem.",
+      "name": "Táxi no GTA",
+      "description": "Negociar uma corrida fictícia no GTA.",
+      "vocabulary": {
+        "fare": "tarifa",
+        "pier": "píer",
+        "detour": "desvio"
+      },
+      "american": [
+        "Hop in"
+      ],
+      "phrasal_verbs": [
+        "drop off"
+      ],
+      "idioms": [
+        "take the scenic route"
+      ],
+      "questions": [
+        "Where are you headed?",
+        "Can you drop me off downtown?"
+      ],
+      "twists": [
+        "The main road is closed.",
+        "I only have ten bucks."
+      ],
+      "dialogues": [
+        [
+          "Where are you headed?",
+          "I'll take the next left."
+        ],
+        [
+          "Can you drop me off downtown?",
+          "I only have ten bucks."
+        ]
+      ],
+      "listening": [
+        {
+          "text": "The ride to the pier costs twelve dollars.",
+          "question": "What specific detail should you remember?",
+          "key": "The ride to the pier costs twelve dollars."
+        },
+        {
+          "text": "The hotel is on the left past the bank.",
+          "question": "Which side is the hotel on?",
+          "key": "The hotel is on the left past the bank."
+        }
+      ],
+      "pronunciation": [
+        {
+          "text": "The fare is twelve dollars.",
+          "focus": "R americano em fare sem bater a língua."
+        },
+        {
+          "text": "I'll take the next left.",
+          "focus": "final de left"
+        }
+      ],
+      "criteria": [
+        "Combinar destino e valor em personagem.",
+        "Confirmar o detalhe de escuta sem ajuda e reagir ao imprevisto."
+      ],
+      "transfer": [
+        "Orientar um visitante a pé."
+      ],
+      "levels": {
+        "A1": "Ask your taxi passenger for a destination.",
+        "A2": "State the fare in dollars.",
+        "B1": "Describe a scenic route in character.",
+        "B2": "Improvise a friendly explanation for a detour.",
+        "C1": "Resolve a fare dispute while staying in character.",
+        "C2": "Respond deadpan to an absurd request without breaking character."
+      }
+    },
+    {
+      "id": "academia",
+      "opening": "How many sets do you have left?",
+      "twist": "The gym closes in ten minutes.",
+      "goal": "Negociar a ordem e confirmar quantas séries faltam.",
+      "name": "Academia",
+      "description": "Revezar um aparelho na academia.",
+      "vocabulary": {
+        "set": "série",
+        "rep": "repetição",
+        "bench": "banco"
+      },
+      "american": [
+        "Go ahead"
+      ],
+      "phrasal_verbs": [
+        "work out"
+      ],
+      "idioms": [
+        "hit the gym"
+      ],
+      "questions": [
+        "Are you using this bench?",
+        "How many sets do you have left?"
+      ],
+      "twists": [
+        "Someone else is waiting too.",
+        "The gym closes in ten minutes."
+      ],
+      "dialogues": [
+        [
+          "Are you using this bench?",
+          "I've got one more set."
+        ],
+        [
+          "How many sets do you have left?",
+          "The gym closes in ten minutes."
+        ]
+      ],
+      "listening": [
+        {
+          "text": "I have two sets left before my break.",
+          "question": "What specific detail should you remember?",
+          "key": "I have two sets left before my break."
+        },
+        {
+          "text": "The locker room closes at eight.",
+          "question": "What closes at eight?",
+          "key": "The locker room closes at eight."
+        }
+      ],
+      "pronunciation": [
+        {
+          "text": "Can I work in with you?",
+          "focus": "Ligue work e in sem vogal extra."
+        },
+        {
+          "text": "I've got one more set.",
+          "focus": "contração I've"
+        }
+      ],
+      "criteria": [
+        "Negociar a ordem e confirmar quantas séries faltam.",
+        "Confirmar o detalhe de escuta sem ajuda e reagir ao imprevisto."
+      ],
+      "transfer": [
+        "Revezar uma sala de reunião."
+      ],
+      "levels": {
+        "A1": "Tell a friend when you work out.",
+        "A2": "Ask how many sets someone has left.",
+        "B1": "Describe how your routine changed after moving to Portugal.",
+        "B2": "Explain how you fit workouts around releases.",
+        "C1": "Discuss tracking every workout versus training intuitively.",
+        "C2": "Respond tactfully to unsolicited advice from a well-meaning regular."
+      }
+    },
+    {
+      "id": "apresentacao",
+      "opening": "Can you show me the dashboard?",
+      "twist": "We have just thirty seconds left.",
+      "goal": "Apresentar benefício e demonstrar um passo verificável.",
+      "name": "Demo de aplicativo",
+      "description": "Demonstrar um aplicativo para criadores.",
+      "vocabulary": {
+        "demo": "demonstração",
+        "export": "exportação",
+        "feature": "recurso"
+      },
+      "american": [
+        "Here's the deal"
+      ],
+      "phrasal_verbs": [
+        "walk through"
+      ],
+      "idioms": [
+        "steal the show"
+      ],
+      "questions": [
+        "What problem does this app solve?",
+        "Can you show me the dashboard?"
+      ],
+      "twists": [
+        "Your screen froze.",
+        "We have just thirty seconds left."
+      ],
+      "dialogues": [
+        [
+          "What problem does this app solve?",
+          "Here's the main feature."
+        ],
+        [
+          "Can you show me the dashboard?",
+          "We have just thirty seconds left."
+        ]
+      ],
+      "listening": [
+        {
+          "text": "The free plan includes five exports per month.",
+          "question": "What specific detail should you remember?",
+          "key": "The free plan includes five exports per month."
+        },
+        {
+          "text": "The trial starts on Monday.",
+          "question": "When does the trial start?",
+          "key": "The trial starts on Monday."
+        }
+      ],
+      "pronunciation": [
+        {
+          "text": "Let me show you how it works.",
+          "focus": "Reduza let me na fala informal."
+        },
+        {
+          "text": "Here's the main feature.",
+          "focus": "ch em feature"
+        }
+      ],
+      "criteria": [
+        "Apresentar benefício e demonstrar um passo verificável.",
+        "Confirmar o detalhe de escuta sem ajuda e reagir ao imprevisto."
+      ],
+      "transfer": [
+        "Apresentar o projeto a investidores."
+      ],
+      "levels": {
+        "A1": "Say what your app does.",
+        "A2": "Show how to create an account.",
+        "B1": "Walk users through your favorite feature.",
+        "B2": "Demonstrate how the app solves a creator's problem.",
+        "C1": "Address a skeptic's concerns about the learning curve.",
+        "C2": "Recover from a failed demo without misrepresenting reliability."
+      }
+    },
+    {
+      "id": "negociacao",
+      "opening": "When can we expect delivery?",
+      "twist": "Our budget just changed.",
+      "goal": "Confirmar moeda e prazo por escrito.",
+      "name": "Contrato em dólar",
+      "description": "Fechar um contrato internacional fictício.",
+      "vocabulary": {
+        "invoice": "fatura",
+        "scope": "escopo",
+        "deposit": "entrada"
+      },
+      "american": [
+        "Sounds fair"
+      ],
+      "phrasal_verbs": [
+        "draw up"
+      ],
+      "idioms": [
+        "ballpark figure"
+      ],
+      "questions": [
+        "What's your hourly rate?",
+        "When can we expect delivery?"
+      ],
+      "twists": [
+        "We pay in euros.",
+        "Our budget just changed."
+      ],
+      "dialogues": [
+        [
+          "What's your hourly rate?",
+          "Can we split the payment?"
+        ],
+        [
+          "When can we expect delivery?",
+          "Our budget just changed."
+        ]
+      ],
+      "listening": [
+        {
+          "text": "The second payment is due in June.",
+          "question": "What specific detail should you remember?",
+          "key": "The second payment is due in June."
+        },
+        {
+          "text": "Two revisions come with the first draft.",
+          "question": "How many revisions are included?",
+          "key": "Two revisions come with the first draft."
+        }
+      ],
+      "pronunciation": [
+        {
+          "text": "Does that include two revisions?",
+          "focus": "TH sonoro de that e tonicidade de revisions."
+        },
+        {
+          "text": "Can we split the payment?",
+          "focus": "grupo inicial em split"
+        }
+      ],
+      "criteria": [
+        "Confirmar moeda e prazo por escrito.",
+        "Confirmar o detalhe de escuta sem ajuda e reagir ao imprevisto."
+      ],
+      "transfer": [
+        "Renegociar prazo de um tutorial."
+      ],
+      "levels": {
+        "A1": "State your hourly rate in dollars.",
+        "A2": "Ask when the invoice is due.",
+        "B1": "Explain what the price covers.",
+        "B2": "Request a clear limit on revisions.",
+        "C1": "Negotiate milestones that account for currency fluctuations.",
+        "C2": "Draft compromise wording for ambiguous exclusivity without conceding unrelated rights."
+      }
+    },
+    {
+      "id": "atendimento",
+      "opening": "Where can I find my receipt?",
+      "twist": "I never got your email.",
+      "goal": "Reconhecer o problema e propor um próximo passo.",
+      "name": "E-mail de suporte",
+      "description": "Responder a um cliente por e-mail.",
+      "vocabulary": {
+        "refund": "reembolso",
+        "issue": "problema",
+        "receipt": "recibo"
+      },
+      "american": [
+        "Thanks for reaching out"
+      ],
+      "phrasal_verbs": [
+        "look into"
+      ],
+      "idioms": [
+        "go the extra mile"
+      ],
+      "questions": [
+        "How can I sign back in?",
+        "Where can I find my receipt?"
+      ],
+      "twists": [
+        "The reset link expired.",
+        "I never got your email."
+      ],
+      "dialogues": [
+        [
+          "How can I sign back in?",
+          "Thanks for your patience."
+        ],
+        [
+          "Where can I find my receipt?",
+          "I never got your email."
+        ]
+      ],
+      "listening": [
+        {
+          "text": "Your new link expires in twenty minutes.",
+          "question": "What specific detail should you remember?",
+          "key": "Your new link expires in twenty minutes."
+        },
+        {
+          "text": "Your refund takes five business days.",
+          "question": "How long will the refund take?",
+          "key": "Your refund takes five business days."
+        }
+      ],
+      "pronunciation": [
+        {
+          "text": "I'll send a new link.",
+          "focus": "Contração I'll e consoante final de link."
+        },
+        {
+          "text": "Thanks for your patience.",
+          "focus": "TH inicial em thanks"
+        }
+      ],
+      "criteria": [
+        "Reconhecer o problema e propor um próximo passo.",
+        "Confirmar o detalhe de escuta sem ajuda e reagir ao imprevisto."
+      ],
+      "transfer": [
+        "Responder publicamente a uma avaliação."
+      ],
+      "levels": {
+        "A1": "Write a greeting for a support email.",
+        "A2": "Ask which device the customer uses.",
+        "B1": "Email instructions for resetting a password.",
+        "B2": "Respond empathetically after several unresolved tickets.",
+        "C1": "Explain a refund denial without hiding behind policy.",
+        "C2": "Acknowledge service failure without speculating about legal consequences."
+      }
+    },
+    {
+      "id": "streaming",
+      "opening": "How does the audio sound?",
+      "twist": "Two viewers are arguing.",
+      "goal": "Dar uma instrução clara e inclusiva ao público.",
+      "name": "Live em inglês",
+      "description": "Moderar um chat durante uma live.",
+      "vocabulary": {
+        "chat": "chat",
+        "delay": "atraso",
+        "viewer": "espectador"
+      },
+      "american": [
+        "Hang tight"
+      ],
+      "phrasal_verbs": [
+        "tune in"
+      ],
+      "idioms": [
+        "keep it cool"
+      ],
+      "questions": [
+        "Can you see my screen?",
+        "How does the audio sound?"
+      ],
+      "twists": [
+        "The chat is moving too fast.",
+        "Two viewers are arguing."
+      ],
+      "dialogues": [
+        [
+          "Can you see my screen?",
+          "Can you hear me now?"
+        ],
+        [
+          "How does the audio sound?",
+          "Two viewers are arguing."
+        ]
+      ],
+      "listening": [
+        {
+          "text": "We'll take questions after the next round.",
+          "question": "What specific detail should you remember?",
+          "key": "We'll take questions after the next round."
+        },
+        {
+          "text": "Chat will reopen in two minutes.",
+          "question": "When will chat reopen?",
+          "key": "Chat will reopen in two minutes."
+        }
+      ],
+      "pronunciation": [
+        {
+          "text": "Welcome back to the stream.",
+          "focus": "Comece stream sem i antes do s."
+        },
+        {
+          "text": "Can you hear me now?",
+          "focus": "H de hear"
+        }
+      ],
+      "criteria": [
+        "Dar uma instrução clara e inclusiva ao público.",
+        "Confirmar o detalhe de escuta sem ajuda e reagir ao imprevisto."
+      ],
+      "transfer": [
+        "Apresentar uma sessão de perguntas presencial."
+      ],
+      "levels": {
+        "A1": "Welcome new viewers to your stream.",
+        "A2": "Remind the chat to be polite.",
+        "B1": "Explain why a promotional message was removed.",
+        "B2": "Warn a regular about jokes without embarrassing them.",
+        "C1": "Address accusations of inconsistent moderation on air.",
+        "C2": "Distinguish pointed criticism from personal harassment in real time."
+      }
+    },
+    {
+      "id": "networking",
+      "opening": "How did you get into coding?",
+      "twist": "I just moved here.",
+      "goal": "Encontrar um interesse comum e sugerir contato.",
+      "name": "Novas amizades",
+      "description": "Fazer amizade num encontro de tecnologia.",
+      "vocabulary": {
+        "meetup": "encontro",
+        "hobby": "passatempo",
+        "coffee break": "intervalo"
+      },
+      "american": [
+        "Nice meeting you"
+      ],
+      "phrasal_verbs": [
+        "catch up"
+      ],
+      "idioms": [
+        "break the ice"
+      ],
+      "questions": [
+        "What brings you here?",
+        "How did you get into coding?"
+      ],
+      "twists": [
+        "I need to catch a train.",
+        "I just moved here."
+      ],
+      "dialogues": [
+        [
+          "What brings you here?",
+          "Let's grab a coffee."
+        ],
+        [
+          "How did you get into coding?",
+          "I just moved here."
+        ]
+      ],
+      "listening": [
+        {
+          "text": "The next meetup is on Friday at six.",
+          "question": "What specific detail should you remember?",
+          "key": "The next meetup is on Friday at six."
+        },
+        {
+          "text": "Let's grab lunch near the station.",
+          "question": "Where should we eat?",
+          "key": "Let's grab lunch near the station."
+        }
+      ],
+      "pronunciation": [
+        {
+          "text": "What are you working on?",
+          "focus": "Redução natural de are em conversa."
+        },
+        {
+          "text": "Let's grab a coffee.",
+          "focus": "forma fraca de a"
+        }
+      ],
+      "criteria": [
+        "Encontrar um interesse comum e sugerir contato.",
+        "Confirmar o detalhe de escuta sem ajuda e reagir ao imprevisto."
+      ],
+      "transfer": [
+        "Convidar um colega da academia."
+      ],
+      "levels": {
+        "A1": "Introduce yourself at a meetup.",
+        "A2": "Ask about a new acquaintance's hobbies.",
+        "B1": "Invite a developer for coffee.",
+        "B2": "Follow up casually after a memorable chat.",
+        "C1": "Decline an invitation while showing genuine interest.",
+        "C2": "Acknowledge an insensitive remark while leaving room for reconnection."
+      }
+    },
+    {
+      "id": "inteligencia_artificial",
+      "opening": "What could go wrong with this model?",
+      "twist": "The data may be outdated.",
+      "goal": "Separar evidência de hipótese e propor verificação.",
+      "name": "IA responsável",
+      "description": "Explicar limites de IA a um cliente.",
+      "vocabulary": {
+        "bias": "viés",
+        "claim": "afirmação",
+        "output": "saída"
+      },
+      "american": [
+        "Good catch"
+      ],
+      "phrasal_verbs": [
+        "look up"
+      ],
+      "idioms": [
+        "take it with a grain of salt"
+      ],
+      "questions": [
+        "How do you check the output?",
+        "What could go wrong with this model?"
+      ],
+      "twists": [
+        "The source doesn't exist.",
+        "The data may be outdated."
+      ],
+      "dialogues": [
+        [
+          "How do you check the output?",
+          "Let's look into that."
+        ],
+        [
+          "What could go wrong with this model?",
+          "The data may be outdated."
+        ]
+      ],
+      "listening": [
+        {
+          "text": "We checked the draft against two sources.",
+          "question": "What specific detail should you remember?",
+          "key": "We checked the draft against two sources."
+        },
+        {
+          "text": "The sample excludes users under thirty.",
+          "question": "Which age group is missing?",
+          "key": "The sample excludes users under thirty."
+        }
+      ],
+      "pronunciation": [
+        {
+          "text": "We need to check the source.",
+          "focus": "Marque check e source, reduza to."
+        },
+        {
+          "text": "Let's look into that.",
+          "focus": "TH sonoro no início de that"
+        }
+      ],
+      "criteria": [
+        "Separar evidência de hipótese e propor verificação.",
+        "Confirmar o detalhe de escuta sem ajuda e reagir ao imprevisto."
+      ],
+      "transfer": [
+        "Explicar um erro de tradução automática."
+      ],
+      "levels": {
+        "A1": "Name a task you use AI for.",
+        "A2": "Say why you check AI answers.",
+        "B1": "Explain why client data stays private.",
+        "B2": "Describe verifying a generated claim before a video.",
+        "C1": "Explain how bias can affect hiring recommendations.",
+        "C2": "Defend proportionate disclosure across different creative contexts."
+      }
+    },
+    {
+      "id": "criacao_de_conteudo",
+      "opening": "How do I charge it?",
+      "twist": "There are no instructions.",
+      "goal": "Descrever os itens e ordenar os passos de instalação.",
+      "name": "Unboxing e tutorial",
+      "description": "Gravar um unboxing com tutorial.",
+      "vocabulary": {
+        "setup": "configuração inicial",
+        "charger": "carregador",
+        "footage": "material gravado"
+      },
+      "american": [
+        "You're good to go"
+      ],
+      "phrasal_verbs": [
+        "set up"
+      ],
+      "idioms": [
+        "right out of the box"
+      ],
+      "questions": [
+        "What's in the box?",
+        "How do I charge it?"
+      ],
+      "twists": [
+        "The cable is missing.",
+        "There are no instructions."
+      ],
+      "dialogues": [
+        [
+          "What's in the box?",
+          "Plug it in first."
+        ],
+        [
+          "How do I charge it?",
+          "There are no instructions."
+        ]
+      ],
+      "listening": [
+        {
+          "text": "Hold the button for three seconds.",
+          "question": "What specific detail should you remember?",
+          "key": "Hold the button for three seconds."
+        },
+        {
+          "text": "You need a separate adapter.",
+          "question": "What's missing from the box?",
+          "key": "You need a separate adapter."
+        }
+      ],
+      "pronunciation": [
+        {
+          "text": "Press the button to pair it.",
+          "focus": "Em button ouça o t glotal possível no inglês americano."
+        },
+        {
+          "text": "Plug it in first.",
+          "focus": "ligação em plug it in"
+        }
+      ],
+      "criteria": [
+        "Descrever os itens e ordenar os passos de instalação.",
+        "Confirmar o detalhe de escuta sem ajuda e reagir ao imprevisto."
+      ],
+      "transfer": [
+        "Narrar o primeiro login em um app."
+      ],
+      "levels": {
+        "A1": "Name three items in the box.",
+        "A2": "Describe the charging cable.",
+        "B1": "Explain the first setup step.",
+        "B2": "Demonstrate how to avoid a common setup mistake.",
+        "C1": "Integrate a sponsorship disclosure into the opening.",
+        "C2": "Turn an unexpected setup failure into a tutorial without overstating its prevalence."
+      }
+    },
+    {
+      "id": "trabalho_remoto",
+      "opening": "What's left for the next shift?",
+      "twist": "I'm offline tomorrow.",
+      "goal": "Registrar responsável, pendência e horário com fuso.",
+      "name": "Fusos e entregas",
+      "description": "Coordenar a entrega entre Lisboa e os EUA.",
+      "vocabulary": {
+        "handoff": "passagem de tarefa",
+        "overlap": "horário em comum",
+        "timezone": "fuso horário"
+      },
+      "american": [
+        "No rush"
+      ],
+      "phrasal_verbs": [
+        "hand over"
+      ],
+      "idioms": [
+        "wrap things up"
+      ],
+      "questions": [
+        "When are you online?",
+        "What's left for the next shift?"
+      ],
+      "twists": [
+        "Our time zones changed.",
+        "I'm offline tomorrow."
+      ],
+      "dialogues": [
+        [
+          "When are you online?",
+          "Can you take over tomorrow?"
+        ],
+        [
+          "What's left for the next shift?",
+          "I'm offline tomorrow."
+        ]
+      ],
+      "listening": [
+        {
+          "text": "The build is ready for review at nine Pacific.",
+          "question": "What specific detail should you remember?",
+          "key": "The build is ready for review at nine Pacific."
+        },
+        {
+          "text": "The London office is closed on Friday.",
+          "question": "Which office is closed?",
+          "key": "The London office is closed on Friday."
+        }
+      ],
+      "pronunciation": [
+        {
+          "text": "I'll hand it off at noon.",
+          "focus": "Ligue hand it off e observe o flap em it off."
+        },
+        {
+          "text": "Can you take over tomorrow?",
+          "focus": "redução de can"
+        }
+      ],
+      "criteria": [
+        "Registrar responsável, pendência e horário com fuso.",
+        "Confirmar o detalhe de escuta sem ajuda e reagir ao imprevisto."
+      ],
+      "transfer": [
+        "Deixar instruções para a equipe de uma live."
+      ],
+      "levels": {
+        "A1": "Tell a coworker the time in Lisbon.",
+        "A2": "Ask when the California team starts.",
+        "B1": "Find a meeting time for Lisbon and New York.",
+        "B2": "Write a handoff for unfinished work.",
+        "C1": "Explain how daylight saving schedules affect a recurring call.",
+        "C2": "Convey urgency without implying an expectation of after-hours availability."
+      }
     }
+  ],
+  "profile": {
+    "base": "Portugal",
+    "language": "pt-BR",
+    "interests": [
+      "software",
+      "AI",
+      "gaming",
+      "lifestyle",
+      "UGC",
+      "reviews",
+      "tutorials",
+      "vlogs",
+      "live streaming"
+    ]
+  },
+  "pedagogy": [
+    "active recall",
+    "FSRS",
+    "shadowing",
+    "dictation",
+    "roleplay",
+    "minimal pairs",
+    "comprehensible input",
+    "free conversation",
+    "weekly review",
+    "monthly assessment"
   ]
 }
