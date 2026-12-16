@@ -1,9 +1,12 @@
 [project]
 name = "teacheren"
-version = "1.0.0"
+version = "2.0.0"
 description = "Professor de inglês americano para o Codex local"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+  "filelock>=3.16",
+  "huggingface-hub>=0.34,<1",
+  "onnxruntime>=1.20,<2",
   "fsrs>=6.3,<7",
   "mcp>=1.12,<2",
   "pydantic>=2.11,<3",
@@ -21,7 +24,14 @@ dependencies = [
 package = false
 
 [project.optional-dependencies]
-acustica = [
-    "torch==2.8.0; sys_platform == 'win32' and platform_machine == 'AMD64'",
-    "torchaudio==2.8.0; sys_platform == 'win32' and platform_machine == 'AMD64'",
-]
+voz-local = ["piper-tts==1.9.2"]
+acustica = ["torch==2.8.0", "torchaudio==2.8.0"]
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+torchaudio = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

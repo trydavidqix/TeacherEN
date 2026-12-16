@@ -23,6 +23,11 @@ class Integracao(unittest.IsolatedAsyncioTestCase):
             "servidor.py",
             "voz.py",
             "pronuncia.py",
+            "captura.py",
+            "fonetica.py",
+            "fonetica.json",
+            "teacher_en.json",
+            "voz_local.py",
         ):
             shutil.copy(preparar.RAIZ / arquivo, self.raiz)
         shutil.copytree(preparar.RAIZ / "fontes", self.raiz / "fontes")
@@ -47,7 +52,7 @@ class Integracao(unittest.IsolatedAsyncioTestCase):
         params = StdioServerParameters(command=conf["command"], args=conf["args"])
         async with stdio_client(params) as canais, ClientSession(*canais) as cliente:
             await cliente.initialize()
-            self.assertEqual(len((await cliente.list_tools()).tools), 11)
+            self.assertEqual(len((await cliente.list_tools()).tools), 20)
 
             async def chamar(nome, **args):
                 resultado = await cliente.call_tool(nome, args)
@@ -57,6 +62,19 @@ class Integracao(unittest.IsolatedAsyncioTestCase):
             self.assertIsNone((await chamar("progresso"))["aula_atual"])
             self.assertIn("ship", (await chamar("sons", ingles="ship"))["pronuncias"])
             aula = (await chamar("iniciar", cenario="software"))["aula"]
+            reserva = await chamar("planejar", aula=aula)
+            self.assertTrue(reserva["delegar"])
+            self.assertFalse((await chamar("planejar", aula=aula))["delegar"])
+            await chamar(
+                "parecer",
+                aula=aula,
+                token=reserva["token"],
+                origem="local",
+                orientacao="Exercício de teste",
+            )
+            self.assertEqual(
+                (await chamar("iniciar"))["pareceres"][0]["origem"], "local"
+            )
             c = await chamar(
                 "vocabulario", aula=aula, ingles="deploy", portugues="implantar"
             )

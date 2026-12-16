@@ -27,7 +27,9 @@ def main():
 
     print("Após o sinal, diga « Could I get a small coffee to go? »")
     if (
-        input("Gravar 8 segundos em memória? Digite S para iniciar. ").strip().upper()
+        input("Gravar até 10 segundos em memória? Digite S para iniciar. ")
+        .strip()
+        .upper()
         == "S"
     ):
         try:

@@ -5,6 +5,8 @@ from itertools import pairwise
 from typing import Annotated, Any
 
 import numpy as np
+import re
+import fonetica
 from pydantic import Field
 
 from fontes.pronunciation import alignment, forced_align
@@ -21,6 +23,9 @@ def sons(ingles: Annotated[str, Field(min_length=1, max_length=180)]) -> dict[st
     """Consulte variantes americanas de referência (CMUdict, ARPAbet). Sem microfone."""
     palavras = alignment.tokenize(ingles.replace("’", "'"))
     return {
+        "ipa": fonetica.biblioteca()["referencias"].get(fonetica.chave(ingles)),
+        "pares": [p for p in fonetica.biblioteca()["pares"] if set(p) & set(palavras)],
+        "exercicios": fonetica.biblioteca()["exercicios"],
         "pronuncias": {
             p: [" ".join(v) for v in dicionario().get(p, [])] for p in palavras
         },
@@ -69,13 +74,37 @@ def analisar(audio, palavras, texto, referencia=None, acustica=False):
             if b["start"] - a["end"] >= 12800
         ]
         if trechos:
-            fim = min(fim, trechos[-1]["end"] / 16000)
-            duracao = fim - trechos[0]["start"] / 16000
-        if duracao >= 10:
-            pistas["palavras_por_minuto_estimadas"] = round(
-                len(palavras) * 60 / duracao
+            cobertura = (
+                fim >= trechos[-1]["end"] / 16000 - 1
+                and palavras[0].start <= trechos[0]["start"] / 16000 + 1
             )
+            fim = trechos[-1]["end"] / 16000
+            duracao = fim - trechos[0]["start"] / 16000
+        if trechos:
+            fala = (
+                sum(
+                    max(0, min(s["end"], round(fim * 16000)) - s["start"])
+                    for s in trechos
+                )
+                / 16000
+            )
+            pistas.update(
+                palavras=len(palavras),
+                cobertura=bool(cobertura),
+                duracao_s=round(duracao, 3),
+                fala_s=round(fala, 3),
+                hesitacoes_transcritas=len(
+                    re.findall(r"\b(?:uh+|um+|erm+|hmm+)\b", texto.lower())
+                ),
+            )
+            pistas.update(ritmo([pistas]))
         try:
+            import parselmouth
+
+            pitch = parselmouth.Sound(audio, sampling_frequency=16000).to_pitch()
+            freq = pitch.selected_array["frequency"]
+            if np.count_nonzero(freq) >= 10:
+                pistas["f0_mediana_hz"] = round(float(np.median(freq[freq > 0])), 1)
             pistas["tom_final_semitons"] = final(audio[: round(fim * 16000)])
         except Exception as erro:
             pistas["aviso_tom"] = type(erro).__name__
@@ -87,6 +116,10 @@ def analisar(audio, palavras, texto, referencia=None, acustica=False):
             if par.op != "match"
         ]
         if acustica:
+            try:
+                pistas.update(fonetica.analisar(audio, ref))
+            except Exception as erro:
+                pistas["evidencia_fonetica"] = "Indisponível: " + type(erro).__name__
             resultado = forced_align.align(audio, ref)
             if resultado:
                 pistas["wav2vec2"] = [
@@ -103,3 +136,26 @@ def analisar(audio, palavras, texto, referencia=None, acustica=False):
                     "Alinhamento indisponível. Confira Instalar.cmd --acustica."
                 )
     return pistas
+
+
+def ritmo(amostras):
+    """Some tempos líquidos de turnos compatíveis, nunca o intervalo entre eles."""
+    boas = [
+        x
+        for x in amostras
+        if x.get("cobertura", True)
+        and x.get("palavras", 0) >= 2
+        and 0 < x.get("fala_s", 0) <= x.get("duracao_s", 0)
+    ]
+    total = sum(x["duracao_s"] for x in boas)
+    fala = sum(x["fala_s"] for x in boas)
+    palavras = sum(x["palavras"] for x in boas)
+    if total < 10 or fala < 8 or palavras < 12:
+        return {
+            "fluencia": "Evidência insuficiente. Continue até 10 s de amostra, 8 s de fala e 12 palavras."
+        }
+    return {
+        "palavras_por_minuto_estimadas": round(60 * palavras / total),
+        "articulacao_palavras_min": round(60 * palavras / fala),
+        "turnos_validos": len(boas),
+    }

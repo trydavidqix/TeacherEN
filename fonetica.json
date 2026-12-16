@@ -1,0 +1,20 @@
+{
+  "pares":[["ship","sheep"],["live","leave"],["think","sink"],["three","tree"],["bad","bed"],["full","fool"],["rice","rise"],["vest","west"],["hat","at"],["walk","work"],["then","den"],["right","light"]],
+  "referencias":{
+    "ship":"ʃ ɪ p","sheep":"ʃ iː p","live":"l ɪ v","leave":"l iː v","think":"θ ɪ ŋ k","sink":"s ɪ ŋ k","three":"θ ɹ iː","tree":"t ɹ iː","bad":"b æ d","bed":"b ɛ d","full":"f ʊ l","fool":"f uː l","rice":"ɹ aɪ s","rise":"ɹ aɪ z","vest":"v ɛ s t","west":"w ɛ s t","hat":"h æ t","at":"æ t","walk":"w ɔː k","work":"w ɜː ɹ k","then":"ð ɛ n","den":"d ɛ n","right":"ɹ aɪ t","light":"l aɪ t",
+    "a ship":"ə ʃ ɪ p","a sheep":"ə ʃ iː p","we ship it":"w iː ʃ ɪ p ɪ t","three trees":"θ ɹ iː t ɹ iː z","i work here":"aɪ w ɜː ɹ k h ɪ ɹ","i walked":"aɪ w ɔː k t","two cats":"t uː k æ t s","could i get a small coffee to go":"k ʊ d aɪ ɡ ɛ ɾ ə s m ɔː l k ɔː f i t ə ɡ oʊ"
+  },
+  "exercicios":{
+    "th":"Compare think/sink e then/den. Sinta a vibração em then.",
+    "r":"Compare right/light sem bater a língua no R americano.",
+    "h":"Compare hat/at e deixe sair ar em hat.",
+    "vogais":"Alterne ship/sheep e full/fool. Observe qualidade e duração.",
+    "schwa":"Diga a ship e reduza o artigo a /ə/.",
+    "finais":"Compare rice/rise sem inserir uma vogal no final.",
+    "v-w":"Em vest encoste os dentes no lábio. Em west arredonde os lábios.",
+    "ed":"Compare walked /t/, played /d/ e wanted /ɪd/.",
+    "plural":"Alterne cats /s/, trees /z/ e boxes /ɪz/.",
+    "grupos":"Diga three trees em blocos, evitando vogais extras.",
+    "ritmo":"Em we SHIP it, destaque ship e ligue o p ao it."
+  }
+}

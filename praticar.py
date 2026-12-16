@@ -56,7 +56,7 @@ def main():
         while True:
             acao = (
                 input(
-                    "[O]uvir, [D]evagar, [S] para gravar 8 s após o sinal ou Enter para voltar: "
+                    "[O]uvir, [D]evagar, [S] para falar após o sinal ou [P] para falar até Espaço ou Enter para voltar: "
                 )
                 .strip()
                 .lower()
@@ -67,9 +67,13 @@ def main():
                     print(
                         "Confira a voz em inglês do Windows e o dispositivo de saída."
                     )
-            elif acao == "s":
+            elif acao in ("s", "p"):
                 try:
-                    feedback(voz.ouvir(referencia=frase))
+                    feedback(
+                        voz.ouvir(referencia=frase, apertar=True)
+                        if acao == "p"
+                        else voz.ouvir(referencia=frase)
+                    )
                 except Exception as erro:
                     print("Confira a instalação e o microfone em Testar-voz.cmd.", erro)
             elif not acao:

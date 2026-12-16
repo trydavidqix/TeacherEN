@@ -9,6 +9,7 @@ import voz
 
 class Audio(unittest.TestCase):
     def test_edge(self):
+        voz.REPETIR_EDGE_APOS.clear()
         with (
             patch.object(voz, "sintetizar", AsyncMock(return_value=b"mp3")) as online,
             patch.object(voz, "reproduzir") as som,
@@ -18,6 +19,8 @@ class Audio(unittest.TestCase):
             som.assert_called_once_with(b"mp3")
 
     def test_alternativas(self):
+        voz.REPETIR_EDGE_APOS.clear()
+        self.enterContext(patch("voz_local.sintetizar", side_effect=ImportError))
         with (
             patch.object(
                 voz, "sintetizar", AsyncMock(side_effect=TimeoutError)
@@ -51,7 +54,7 @@ class Audio(unittest.TestCase):
                 [SimpleNamespace(text=" Hello", no_speech_prob=0.1, words=[])],
                 SimpleNamespace(language="en"),
             )
-            self.assertEqual(voz.ouvir("en", 2)["texto"], "Hello")
+            self.assertEqual(voz.ouvir("en", 2, adaptativa=False)["texto"], "Hello")
             sd.rec.assert_called_once_with(
                 96000, samplerate=48000, channels=1, dtype="float32", blocking=True
             )

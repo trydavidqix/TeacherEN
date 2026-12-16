@@ -2,25 +2,105 @@
 
 import asyncio
 import os
+import re
 import subprocess
+import tempfile
 import threading
+import time
+import unicodedata
+import uuid
+from collections import OrderedDict
+from contextlib import contextmanager
 from functools import lru_cache
-from importlib.util import find_spec
+from pathlib import Path
 from typing import Annotated, Any, Literal
 
+from filelock import FileLock
 from pydantic import Field
 
 import pronuncia
 
+import captura
+from importlib.util import find_spec
+
 VOZES = {
     "Jenny": "en-US-JennyNeural",
     "Guy": "en-US-GuyNeural",
+    "Aria": "en-US-AriaNeural",
+    "Andrew": "en-US-AndrewNeural",
+    "Ava": "en-US-AvaNeural",
     "Francisca": "pt-BR-FranciscaNeural",
 }
-Voz = Literal["Jenny", "Guy", "Francisca"]
+Voz = Literal["Jenny", "Guy", "Aria", "Andrew", "Ava", "Francisca"]
 Idioma = Literal["en", "pt", "auto"]
 AUDIO = threading.Lock()
 MODELO = "base"
+
+
+PARAR = threading.Event()
+REPETIR_EDGE_APOS = {}
+EM_USO = FileLock(str(Path(tempfile.gettempdir()) / "teacheren-voz.lock"), timeout=0)
+CAPTURAS = OrderedDict()
+ULTIMOS = OrderedDict()
+
+ULTIMA_SAIDA = 0
+COMANDOS = {
+    palavra: chave
+    for chave, lista in {
+        "repetir": "repete|repita|repeat|say that again",
+        "devagar": "mais devagar|slower|more slowly|slow down",
+        "rapido": "mais rapido|faster|speed up",
+        "traduzir": "traduz|traduza|translate|translate it",
+        "portugues": "explica em portugues|explain in portuguese",
+        "ingles": "fala apenas em ingles|english only|speak only english",
+        "pronuncia": "corrige minha pronuncia|correct my pronunciation",
+        "sem_legenda": "sem legenda|no captions|no subtitles",
+        "dica": "me da uma dica|give me a hint",
+        "tentar": "quero tentar novamente|let me try again|i want to try again",
+        "reformular": "nao entendi|i didnt understand|i dont understand",
+        "pausar": "pausar|pausa|pare|parar|stop|pause|so texto|text only",
+        "continuar": "continuar|continue|resume",
+        "encerrar": "encerrar aula|end lesson|end the lesson|finish the lesson",
+    }.items()
+    for palavra in lista.split("|")
+}
+
+
+def comando(texto):
+    sem_acentos = unicodedata.normalize("NFD", texto.lower())
+    return COMANDOS.get(" ".join(re.sub("[^a-z ]", "", sem_acentos).split()))
+
+
+def _guardar(cache, chave, valor):
+    cache[chave] = valor
+    if len(cache) > 12:
+        cache.popitem(last=False)
+
+
+@contextmanager
+def exclusivo():
+    if not AUDIO.acquire(blocking=False):
+        raise RuntimeError("Áudio em uso. Aguarde o fim do turno.")
+    try:
+        PARAR.clear()
+        with EM_USO:
+            yield
+    finally:
+        AUDIO.release()
+
+
+def interromper() -> dict[str, Any]:
+    """Cancele o turno de áudio atual deste servidor. Não abre o microfone."""
+    if not AUDIO.locked():
+        return {"interrompido": False}
+    PARAR.set()
+    try:
+        import sounddevice as sd
+
+        sd.stop()
+    except Exception:
+        pass
+    return {"interrompido": True}
 
 
 @lru_cache(maxsize=1)
@@ -83,10 +163,14 @@ def tem_acustica():
 
 def ouvir(
     idioma: Idioma = "en",
-    segundos: Annotated[int, Field(ge=2, le=30)] = 8,
+    segundos: Annotated[int, Field(ge=2, le=60)] | None = None,
     referencia: Annotated[str, Field(min_length=1, max_length=180, pattern=r"\S")]
     | None = None,
     acustica: bool | None = None,
+    tipo: Literal["repeticao", "conversa", "fluencia", "entrevista"] = "conversa",
+    evento: str | None = None,
+    adaptativa: bool = True,
+    apertar: bool = False,
 ) -> dict[str, Any]:
     """Grave uma resposta autorizada após o sinal. Referência só para repetição em inglês.
     Com referência, use wav2vec2 se instalado. False desativa o alinhamento.
@@ -99,23 +183,99 @@ def ouvir(
         acustica = bool(referencia) and tem_acustica()
     import sounddevice as sd
 
-    with AUDIO:
-        modelo()  # Carregue antes de sinalizar.
+    if apertar and os.name != "nt":
+        raise ValueError("Push-to-talk disponível no console Windows")
+    if referencia:
+        tipo = "repeticao"
+    limite = segundos or captura.LIMITES[tipo]
+    with exclusivo():
+        if evento and ("ouvir", evento) in ULTIMOS:
+            return ULTIMOS["ouvir", evento]
+        modelo()
+        if adaptativa:
+            from faster_whisper.vad import get_vad_model
+
+            get_vad_model()
+        if PARAR.wait(max(0, 0.35 - (time.monotonic() - ULTIMA_SAIDA))):
+            return {"texto": "", "cancelado": True}
         taxa = int(sd.query_devices(kind="input")["default_samplerate"])
         if os.name == "nt":
             import winsound
 
-            winsound.Beep(880, 150)
-        dados = sd.rec(
-            segundos * taxa, samplerate=taxa, channels=1, dtype="float32", blocking=True
-        )
-        return transcrever(dados, taxa, idioma, referencia, acustica)
+            winsound.Beep(880, 100)
+
+        def tecla():
+            import msvcrt
+
+            return msvcrt.kbhit() and msvcrt.getwch() == " "
+
+        if adaptativa:
+            try:
+                dados = captura.gravar(
+                    sd, taxa, limite, PARAR, tipo, tecla if apertar else None
+                )
+            except sd.PortAudioError:
+                if PARAR.wait(0.2):
+                    return {"texto": "", "cancelado": True}
+                taxa = int(sd.query_devices(kind="input")["default_samplerate"])
+                dados = captura.gravar(
+                    sd, taxa, limite, PARAR, tipo, tecla if apertar else None
+                )
+            taxa = 16000
+        else:
+            dados = sd.rec(
+                limite * taxa,
+                samplerate=taxa,
+                channels=1,
+                dtype="float32",
+                blocking=True,
+            )
+        if PARAR.is_set():
+            return {"texto": "", "cancelado": True}
+        r = transcrever(dados, taxa, idioma, referencia, acustica)
+        if PARAR.is_set():
+            return {"texto": "", "cancelado": True}
+        if r["texto"]:
+            ordem = comando(r["texto"])
+            if ordem:
+                r["comando"] = ordem
+            elif r.get("pistas"):
+                ident = uuid.uuid4().hex
+                r["captura"] = ident
+                from hashlib import sha256
+
+                grupo = tipo + (
+                    ":" + sha256(referencia.strip().lower().encode()).hexdigest()
+                    if referencia
+                    else ""
+                )
+                limpo = {
+                    k: v
+                    for k, v in r["pistas"].items()
+                    if k not in ("divergencias_de_texto", "wav2vec2")
+                }
+                _guardar(CAPTURAS, ident, (grupo, limpo))
+        if evento:
+            _guardar(ULTIMOS, ("ouvir", evento), r)
+        return r
+
+
+@lru_cache(maxsize=1)
+def motor_edge():
+    import edge_tts
+
+    # Some a cadeia de confiança do sistema à do certifi. Mantenha validação TLS.
+    from edge_tts.network import SSL_CTX
+
+    SSL_CTX.load_default_certs()
+    return edge_tts
 
 
 async def sintetizar(texto, voz, devagar):
-    import edge_tts
-
-    fala = edge_tts.Communicate(texto, VOZES[voz], rate="-20%" if devagar else "+0%")
+    edge_tts = motor_edge()
+    fala = edge_tts.Communicate(
+        texto, VOZES[voz], rate=f"{-20 if devagar is True else int(devagar):+d}%"
+    )
     audio = bytearray()
     async for bloco in fala.stream():
         if bloco["type"] == "audio":
@@ -137,6 +297,10 @@ def reproduzir(audio):
         nchannels=1,
         sample_rate=taxa,
     )
+    if PARAR.is_set():
+        return
+    if not pcm.num_frames or not np.any(pcm.samples):
+        raise ValueError("Áudio vazio")
     sd.play(np.asarray(pcm.samples), samplerate=taxa, blocking=True)
 
 
@@ -169,16 +333,27 @@ def falar_windows(texto, voz, devagar):
         os.environ,
         TEN_TEXT=texto,
         TEN_LANG=VOZES[voz][:5],
-        TEN_RATE="-2" if devagar else "0",
+        TEN_RATE=str(-2 if devagar is True else round(int(devagar) / 10)),
     )
-    proc = subprocess.run(
+    with subprocess.Popen(
         ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", SAPI],
         env=ambiente,
-        capture_output=True,
-        check=True,
-        timeout=100,
-    )
-    return proc.stdout.decode("ascii", "replace").strip()
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+    ) as proc:
+        for _ in range(1000):
+            if PARAR.is_set():
+                proc.kill()
+                return ""
+            try:
+                saida, _ = proc.communicate(timeout=0.1)
+                if proc.returncode:
+                    raise RuntimeError("Falha na voz SAPI")
+                return saida.decode("ascii", "replace").strip()
+            except subprocess.TimeoutExpired:
+                continue
+        proc.kill()
+        raise TimeoutError("SAPI")
 
 
 def falar(
@@ -186,26 +361,58 @@ def falar(
     voz: Voz = "Jenny",
     devagar: bool = False,
     online: bool = True,
+    evento: str | None = None,
+    velocidade: Annotated[int, Field(ge=-40, le=40)] = 0,
+    motor: Literal["auto", "local", "Windows", "Piper"] = "auto",
 ) -> dict[str, Any]:
-    """Reproduza uma frase. Online envia o texto ao Edge. Offline usa vozes SAPI do Windows."""
-    with AUDIO:
-        falha = None
-        if online:
+    """Leia uma frase. Só auto + online pode enviar texto ao Edge."""
+    global ULTIMA_SAIDA
+    with exclusivo():
+        if evento and ("falar", evento) in ULTIMOS:
+            return ULTIMOS["falar", evento]
+        resultado = _falar(texto, voz, True if devagar else velocidade, online, motor)
+        ULTIMA_SAIDA = time.monotonic()
+        if PARAR.is_set():
+            return {"motor": "interrompido"}
+        if evento:
+            _guardar(ULTIMOS, ("falar", evento), resultado)
+        return resultado
+
+
+def _falar(texto, voz, taxa, online, motor):
+    falhas = {}
+    if online and motor == "auto":
+        if time.monotonic() < max(
+            REPETIR_EDGE_APOS.get(voz, 0), REPETIR_EDGE_APOS.get("*", 0)
+        ):
+            falhas["falha_edge"] = "Aguardando nova tentativa"
+        else:
             try:
-                audio = asyncio.run(
-                    asyncio.wait_for(sintetizar(texto, voz, devagar), 15)
-                )
+                audio = asyncio.run(asyncio.wait_for(sintetizar(texto, voz, taxa), 6))
                 reproduzir(audio)
+                REPETIR_EDGE_APOS[voz] = 0
                 return {"motor": "Edge", "voz": VOZES[voz]}
-            except Exception as exc:
-                falha = type(exc).__name__
+            except Exception as erro:
+                falhas["falha_edge"] = type(erro).__name__
+                REPETIR_EDGE_APOS[voz] = time.monotonic() + 300
+                REPETIR_EDGE_APOS["*"] = time.monotonic() + 45
+    idioma = "pt" if voz == "Francisca" else "en"
+    for nome in ("Windows", "Piper") if motor == "Windows" else ("Piper", "Windows"):
+        if PARAR.is_set():
+            return {"motor": "interrompido"}
         try:
-            cultura = falar_windows(texto, voz, devagar)
-            return {"motor": "Windows", "idioma": cultura, "falha_edge": falha}
-        except Exception as exc:
-            return {
-                "motor": "texto",
-                "falha_edge": falha,
-                "falha_local": type(exc).__name__,
-                "aviso": "Sem reprodução. Mostre o texto e suspenda a avaliação de escuta.",
-            }
+            if nome == "Piper":
+                import voz_local
+
+                reproduzir(voz_local.sintetizar(texto, idioma, taxa))
+                cultura = "pt-BR" if idioma == "pt" else "en-US"
+            else:
+                cultura = falar_windows(texto, voz, taxa)
+            return {"motor": nome, "idioma": cultura, **falhas}
+        except Exception as erro:
+            falhas["falha_" + nome.lower()] = type(erro).__name__
+    return {
+        "motor": "texto",
+        "aviso": "Sem reprodução. Suspenda a avaliação de escuta.",
+        **falhas,
+    }
