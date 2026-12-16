@@ -20,3 +20,9 @@ jobs:
           if not exist .codex\config.toml exit /b 1
           .venv\Scripts\python.exe aula.py progresso || exit /b 1
           git diff --exit-code
+      - name: Preparar modelos e verificar voz sintética, Whisper e wav2vec2
+        if: github.event_name != 'pull_request'
+        shell: cmd
+        run: |
+          call Instalar.cmd --acustica || exit /b 1
+          .venv\Scripts\python.exe verificar_modelos.py || exit /b 1
