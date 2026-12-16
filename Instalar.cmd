@@ -6,10 +6,23 @@ set "UV_PROJECT_ENVIRONMENT=.venv"
 set "UV_PYTHON_INSTALL_DIR=%CD%\.bootstrap\python"
 set "UV=.bootstrap\uv-0.13.9.data\scripts\uv.exe"
 set "EXTRA="
-if /I "%~1"=="--acustica" set "EXTRA=--extra acustica"
-if /I "%~1"=="--sem-modelo" goto iniciar
-if /I "%~1"=="--acustica" goto iniciar
-if not "%~1"=="" goto uso
+set "PIPER="
+set "MODELOS="
+if exist ".bootstrap\acustica" set "EXTRA=--extra acustica"
+if exist ".venv\Lib\site-packages\torchaudio" set "EXTRA=--extra acustica"
+if exist ".bootstrap\piper" set "PIPER=--extra voz-local"
+if exist ".venv\Lib\site-packages\piper_tts" set "PIPER=--extra voz-local"
+:opcoes
+if "%~1"=="" goto iniciar
+if /I "%~1"=="--acustica" (
+    set "EXTRA=--extra acustica"
+) else if /I "%~1"=="--voz-local" (
+    set "PIPER=--extra voz-local"
+) else if /I "%~1"=="--sem-modelo" (
+    set "MODELOS=--sem-modelo"
+) else goto uso
+shift
+goto opcoes
 
 :iniciar
 echo [1/4] Preparando uv local para Windows x64...
@@ -19,17 +32,25 @@ powershell.exe -NoProfile -NonInteractive -Command "$ErrorActionPreference='Stop
 
 :sincronizar
 echo [2/4] Sincronizando Python 3.12 e dependencias de uv.lock...
-"%UV%" sync --locked --managed-python --python 3.12 %EXTRA% || goto falha
+"%UV%" sync --locked --managed-python --python 3.12 %EXTRA% %PIPER% || goto falha
+if defined EXTRA (
+    echo acustica> .bootstrap\acustica
+    set "EXTRA=--acustica"
+)
+if defined PIPER (
+    echo piper> .bootstrap\piper
+    set "PIPER=--voz-local"
+)
 echo [3/4] Testando memoria, audio e servidor MCP com dados temporarios...
 .venv\Scripts\python.exe -m unittest discover -s tests -q || goto falha
 echo [4/4] Configurando TeacherEN...
-.venv\Scripts\python.exe preparar.py %1 || goto falha
+.venv\Scripts\python.exe preparar.py %EXTRA% %PIPER% %MODELOS% || goto falha
 echo Pronto. Abra esta pasta no Codex local ou execute Praticar.cmd.
 popd
 exit /b 0
 
 :uso
-echo Uso: Instalar.cmd [--sem-modelo ou --acustica]
+echo Uso: Instalar.cmd [--sem-modelo] [--acustica] [--voz-local]
 :falha
 echo Nao foi possivel concluir a instalacao. Confira o erro acima e consulte README.md.
 popd

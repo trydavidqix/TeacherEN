@@ -32,6 +32,8 @@ tool_timeout_sec = 150
         raise ValueError(f"Já existe uma configuração manual de teacheren em {config}.")
     else:
         novo = anterior + ("\n" if anterior else "") + secao
+    if "agents" not in tomllib.loads(novo):
+        novo += "\n[agents]\nenabled = true\n"
     tomllib.loads(novo)
     if novo != anterior:
         config.write_text(novo, encoding="utf-8")
@@ -44,7 +46,13 @@ if __name__ == "__main__":
         "--sem-modelo", action="store_true", help="Pular o download do Whisper"
     )
     parser.add_argument("--acustica", action="store_true", help="Preparar wav2vec2")
+    parser.add_argument("--voz-local", action="store_true")
     args = parser.parse_args()
+    import os
+
+    os.environ.setdefault("HF_HUB_DOWNLOAD_TIMEOUT", "180")
+    os.environ.setdefault("HF_HUB_DISABLE_XET", "1")
+    os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
     print("MCP configurado em", configurar(RAIZ, sys.executable))
     if not args.sem_modelo:
         print(
@@ -58,7 +66,18 @@ if __name__ == "__main__":
             sys.exit(
                 "Texto disponível. Repita a instalação com acesso ao Hugging Face."
             )
-    if args.acustica:
+    if args.voz_local and not args.sem_modelo:
+        import voz_local
+
+        for idioma in voz_local.VOZES:
+            voz_local.arquivos(idioma, True)
+            voz_local.modelo(idioma)
+        print("Piper local pronto em en-US e pt-BR.")
+    if args.acustica and not args.sem_modelo:
+        import fonetica
+
+        fonetica.arquivos(True)
+        fonetica.modelo()
         from fontes.pronunciation import forced_align
 
         print("Preparando wav2vec2 para CPU. Download adicional de cerca de 360 MiB.")

@@ -1,28 +1,65 @@
-name: TeacherEN no Windows
+name: TeacherEN
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 
+env:
+  PYTHONUTF8: '1'
+  HF_HUB_DISABLE_XET: '1'
+  HF_HUB_DOWNLOAD_TIMEOUT: '180'
+  HF_HUB_DISABLE_TELEMETRY: '1'
+  OMP_NUM_THREADS: '3'
+
 jobs:
   validar:
-    runs-on: windows-latest
-    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Instalar dependências e testar a partir de um clone limpo
-        shell: cmd
-        run: call Instalar.cmd --sem-modelo
-      - name: Conferir a configuração local e a consulta de progresso
+      - name: Instalação limpa, testes, MCP e diagnóstico no Windows
+        if: runner.os == 'Windows'
         shell: cmd
         run: |
-          if not exist .codex\config.toml exit /b 1
-          .venv\Scripts\python.exe aula.py progresso || exit /b 1
-          git diff --exit-code
-      - name: Preparar modelos e verificar voz sintética, Whisper e wav2vec2
-        if: github.event_name != 'pull_request'
+          call Instalar.cmd --sem-modelo || exit /b 1
+          call Diagnostico.cmd || exit /b 1
+          .venv\Scripts\python.exe aula.py iniciar cenario=review || exit /b 1
+          .venv\Scripts\python.exe -m tests.edge_online || exit /b 1
+      - name: Instalação limpa, testes, MCP e diagnóstico no Linux
+        if: runner.os == 'Linux'
+        run: |
+          python3 -m pip install uv==0.13.9
+          uv sync --locked --python 3.12
+          .venv/bin/python preparar.py --sem-modelo
+          .venv/bin/python -m unittest discover -s tests -v
+          .venv/bin/python diagnostico.py
+          .venv/bin/python -m tests.edge_online
+      - name: Windows completo, SAPI e teste do atualizador com remoto temporário
+        if: runner.os == 'Windows'
         shell: cmd
         run: |
-          call Instalar.cmd --acustica || exit /b 1
+          call Instalar.cmd --acustica --voz-local || exit /b 1
           .venv\Scripts\python.exe verificar_modelos.py || exit /b 1
+          git clone --bare . "%RUNNER_TEMP%\teste.git" || exit /b 1
+          git remote set-url origin "%RUNNER_TEMP%\teste.git" || exit /b 1
+          git switch -c teste-atualizacao || exit /b 1
+          git push -u origin teste-atualizacao || exit /b 1
+          call Atualizar.cmd --sem-modelo || exit /b 1
+          if not exist data\backups\*.sqlite3 exit /b 1
+          .venv\Scripts\python.exe -c "import memoria; assert memoria.iniciar()['cenario']=='review'" || exit /b 1
+          set HF_HUB_OFFLINE=1
+          .venv\Scripts\python.exe -m tests.audio_real || exit /b 1
+          call Diagnostico.cmd || exit /b 1
+      - name: Linux completo e modelos locais sem rede
+        if: runner.os == 'Linux'
+        run: |
+          uv sync --locked --all-extras --python 3.12
+          .venv/bin/python preparar.py --acustica --voz-local
+          HF_HUB_OFFLINE=1 .venv/bin/python -m tests.audio_real
+      - name: Integridade
+        run: git diff --exit-code

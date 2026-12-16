@@ -1,12 +1,13 @@
 @echo off
 setlocal
 pushd "%~dp0" || exit /b 1
+set "PYTHONUTF8=1"
+if exist "data\teacheren.sqlite3" (
+    if not exist ".venv\Scripts\python.exe" goto falha
+    .venv\Scripts\python.exe aula.py backup || goto falha
+)
 git pull --ff-only || goto falha
-if "%~1"=="" if exist ".venv\Lib\site-packages\torchaudio" goto completa
 call Instalar.cmd %* || goto falha
-goto fim
-:completa
-call Instalar.cmd --acustica || goto falha
 :fim
 popd
 exit /b 0
